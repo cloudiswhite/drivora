@@ -3,6 +3,7 @@
 import { SURF, CONDS } from './physics.js';
 import { Route, rng, noise, smooth } from './route.js';
 import { obb } from './fx.js';
+import { dataRel } from './rel.js';
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v, hyp=Math.hypot;
 export const MAPS={
   jakarta:{name:'Jakarta',info:'Kota Tua, Monas, Bundaran HI, Semanggi, GBK, Blok M',traffic:26,motor:46,theme:'jakarta'},
@@ -26,7 +27,7 @@ export class CityMap {
     // derau satelit: di Ubud dan Puncak bangunan tanpa nama tidak mungkin setinggi menara
     const mx=({ubud:120,puncak:140})[id]; if(mx) for(const b of D.bld||[]) if(b[0]>mx&&!(b[3]>=0)) b[0]=70+(Math.abs(b[1][0])%50);
     if(id==='bandung') for(const b of D.bld) if(b[4]===4) b[0]=115; // Gedung Sate: dua lantai lebar, lantai atasnya mundur (lihat roof)
-    this.net(D); this.terrain(); this.solids(D); this.signals(D); this.parking(D); this.set('dry','smooth'); }
+    this.net(D); this.terrain(); this.solids(D); this.signals(D); this.utuhR=this; dataRel(this,D); this.parking(D); for(const q of this.sta) if(!D.places.some(p=>p[0].toLowerCase().includes(q.nm.toLowerCase())&&/stasiun/i.test(p[0]))) D.places.push([(q.k===1?'Stasiun MRT ':q.k===2?'Stasiun LRT ':'Stasiun ')+q.nm,q.x,q.z]); this.set('dry','smooth'); }
   demAt(x,z){ const d=this.dem; if(!d) return 0; const u=clamp((x-d.x0)/d.c,0,d.nx-1.01),v=clamp((z-d.z0)/d.c,0,d.nz-1.01),a=u|0,b=v|0,f=u-a,g=v-b,q=b*d.nx+a,h=this.demh; return lerp(lerp(h[q],h[q+1],f),lerp(h[q+d.nx],h[q+d.nx+1],f),g); }
   net(D){ const E=this.E=[],nodes=this.nodes=Array.from({length:D.nn},()=>({x:0,z:0,y:0,inc:[]})),step=this.dem?(id2=>id2==='jakarta'||id2==='yogya'?8:5)(this.id):9; let S=0;
     for(const [a,b,c,ow,nm,w10,raw,ln,ms,lay] of D.edges){ let P=[]; for(let i=0;i<raw.length;i+=2) P.push([raw[i]/10,raw[i+1]/10]); // haluskan belokan
@@ -78,13 +79,14 @@ export class CityMap {
   set(cond,rough){ this.cond=cond; this.rough=rough; this.map=CONDS[cond]; this.holes=[]; this.pud=[]; this.hc=new Map(); const r=rng(31),put=(l,h)=>{ l.push(h); const m=Math.max(h.a,h.b); for(let a=(h.x-m)>>3;a<=(h.x+m)>>3;a++) for(let b=(h.z-m)>>3;b<=(h.z+m)>>3;b++){ const k=a+','+b; (this.hc.get(k)||this.hc.set(k,[]).get(k)).push(h); } };
     const gen=(sp,l,f)=>{ for(let s=r()*sp;s<this.len;s+=sp*(.4+r()*1.2)){ const P=this.at(s); if(P.e.c>7) continue; const d=(r()*2-1)*(P.e.hw-.7),Q=this.at(s,d); put(l,{x:Q.x,z:Q.z,y:Q.y,tx:Q.tx,tz:Q.tz,s,d,...f()}); } };
     if(rough==='holes') gen(22,this.holes,()=>({a:.35+r()*.35,b:.3+r()*.3,dep:.045+r()*.05})); if(cond==='flood') gen(30,this.pud,()=>({a:2.5+r()*5,b:.9+r()*1.2,wat:.004+r()*.005})); }
-  solids(D){ this.B=[]; this.bc=new Map(); const add=(p,h,o)=>{ let a=1e9,b=-1e9,c=1e9,d=-1e9; for(const q of p){ a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1]); } const B={p,h,a,b,c,d,...o}; this.B.push(B); for(let i=Math.floor(a/24);i<=b/24;i++) for(let j=Math.floor(c/24);j<=d/24;j++){ const k=i*4096+j; (this.bc.get(k)||this.bc.set(k,[]).get(k)).push(B); } };
+  solids(D){ this.B=[]; this.bc=new Map(); const add=(p,h,o)=>{ let a=1e9,b=-1e9,c=1e9,d=-1e9; for(const q of p){ a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1]); } const B={p,h,a,b,c,d,i:this.B.length,...o}; this.B.push(B); for(let i=Math.floor(a/24);i<=b/24;i++) for(let j=Math.floor(c/24);j<=d/24;j++){ const k=i*4096+j; (this.bc.get(k)||this.bc.set(k,[]).get(k)).push(B); } };
     const H=D.houses; for(let i=0;i<H.length;i+=6){ const x=H[i]/10,z=H[i+1]/10,w=H[i+2]/20,d=H[i+3]/20,a=H[i+4]/1000,c=Math.cos(a),s=Math.sin(a); add([[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>[x+u*c-v*s,z+u*s+v*c]),H[i+5]/10,{house:[x,z,w*2,d*2,a]}); }
     const bn=D.bn||[]; for(const [h,q,mn,ni,st,pi] of D.bld){ const p=[]; for(let i=0;i<q.length;i+=2) p.push([q[i]/10,q[i+1]/10]); let A=0; for(let i=0;i<p.length;i++){ const a=p[i],b=p[(i+1)%p.length]; A+=a[0]*b[1]-b[0]*a[1]; } if(A<0) p.reverse(); add(p,h/10,{area:Math.abs(A/2),nm:ni>=0?bn[ni]:'',pn:pi>=0?bn[pi]:'',st:st||0,mn:(mn||0)/10}); } }
   inB(x,z){ const L=this.bc.get(Math.floor(x/24)*4096+Math.floor(z/24)); if(L) for(const B of L){ if(B.mn>3||x<B.a||x>B.b||z<B.c||z>B.d) continue; let c=false; const p=B.p; for(let i=0,j=p.length-1;i<p.length;j=i++) if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0]) c=!c; if(c) return B; } return null; }
   solid(x,z){ if(this.inB(x,z)) return true; for(const b of this.nearPark(x,z)){ const c=Math.cos(b.yaw),s=Math.sin(b.yaw),dx=x-b.x,dz=z-b.z; if(Math.abs(dx*c-dz*s)<b.W/2&&Math.abs(dx*s+dz*c)<b.L/2) return true; } const a=x>>4,b=z>>4; for(let i=-1;i<2;i++) for(let j=-1;j<2;j++) for(const t of this.obst.get((a+i)+','+(b+j))||[]) if(hyp(t[0]-x,t[1]-z)<t[2]) return true; return false; }
   nearPark(x,z){ return this.pc.get((x>>5)+','+(z>>5))||[]; }
   collide(v){ this.yr=v.p[1]-v.c.hcg; const hl=v.c.L/2,hw=v.c.W/2,oz=(v.b-v.a)/2; for(let i=0;i<8;i++){ const P=v.toWorld([-1,1,-1,1,-1,1,0,0][i]*hw,.6-v.c.hcg,[-1,-1,0,0,1,1,-1,1][i]*hl+oz),B=this.inB(P[0],P[2]); if(!B) continue; let bd=1e9,n,p=B.p; for(let k=0;k<p.length;k++){ const a=p[k],b=p[(k+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],l=hyp(dx,dz)||1,d=((P[0]-a[0])*-dz+(P[2]-a[1])*dx)/l; const u=((P[0]-a[0])*dx+(P[2]-a[1])*dz)/l; if(u<-.5||u>l+.5) continue; if(Math.abs(d)<bd){ bd=Math.abs(d); n=[dz/l,0,-dx/l]; } } if(n&&bd<4){ v.hit(P,n); v.p[0]+=n[0]*Math.min(bd,.3); v.p[2]+=n[2]*Math.min(bd,.3); } }
+    for(const b of this.kereta?.kotak||[]){ if(v.p[1]>b.y+4||v.p[1]<b.y-1.2) continue; const h=obb(v,b); if(h){ v.hit(h.p,h.n,[b.vx,0,b.vz],undefined,.05,.4); v.p[0]+=h.n[0]*h.o; v.p[2]+=h.n[2]*h.o; } }
     for(const b of this.nearPark(v.p[0],v.p[2])){ const h=obb(v,b); if(h){ v.hit(h.p,h.n,undefined,undefined,.05,.4); v.p[0]+=h.n[0]*h.o; v.p[2]+=h.n[2]*h.o; } }
     const mk=this.ups.length?this.road(v.p[0],v.p[2],this._m||(this._m={})).e:null,sm=e=>mk&&(e===mk||e.a===mk.a||e.a===mk.b||e.b===mk.a||e.b===mk.b); // cabang ramp yang masih menyatu tidak berdinding
     if(this.ups.length&&(this.under(v.p[0],v.p[2],6)||this.road(v.p[0],v.p[2],this._c||(this._c={})).el>.1)) for(let i=0;i<4;i++){ // pagar jalan layang dan dinding ramp

@@ -43,6 +43,14 @@ Server publik [PeerJS](https://peerjs.com) mempertemukan HP dan komputer. Setela
 
 Semua merek, nama, logo, dan bentuk mobil di sini fiktif. Data teknis ada di `js/cars.js`, bentuk dan logo di `js/bentuk.js`.
 
+## Peta per zona radius
+
+Peta dibagi menjadi zona 300 m. Hanya zona di dalam radius sekitar mobil yang dibangun, sedikit demi sedikit saat mobil berjalan, lalu dibuang lagi saat tertinggal jauh. Gedung tinggi di luar radius tampil sebagai siluet ringan. Radius diatur lewat menu "Radius peta": Otomatis (300, 450, atau 620 m menurut kualitas), atau 300, 450, 650, dan 900 m.
+
+## Rel, stasiun, dan kereta
+
+Letak rel, peron, dan perlintasan berasal dari OpenStreetMap lewat Overture Maps. Jakarta punya jalur KRL, MRT, dan LRT dengan 14 stasiun, Bandung satu stasiun, dan Yogyakarta dua stasiun. Puncak dan Ubud tidak punya jalur kereta aktif. Palang pintu menutup saat kereta mendekat, lalu lintas berhenti, dan menerobos palang dicatat sebagai pelanggaran. Yang merupakan perkiraan: bentuk stasiun dan kereta, jadwal, tinggi jembatan rel, sambungan rel Jayakarta ke Jakarta Kota, dan ujung rel di Tanah Abang (data asli terputus di dua tempat itu).
+
 ## Bengkel modifikasi
 
 Pilih mobil, lalu tekan **Modifikasi mobil**. Pilihan disimpan untuk setiap mobil di peramban.
@@ -63,6 +71,9 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 
 - `index.html`, `style.css`, `js/`: game
 - `js/modif.js` dan `js/bengkel.js`: bengkel modifikasi. Tambah pilihan baru di daftar `MODIF`.
+- `js/zona.js`: pembagian peta menjadi zona dan radius muat
+- `js/rel.js`: rel, stasiun, palang pintu, dan kereta
+- `js/detail.js`: detail gedung, rambu, penunjuk arah, dan perabot jalan
 - `js/sambung.js` dan `js/hp.js`: HP sebagai setir
 - `peta/`, `mobil/`, `pbr/`, `langit/`, `galeri/`: data peta, model, tekstur, langit, gambar
 - `pustaka/`: three.js, PeerJS, qrcode-generator, dan huruf Overpass
