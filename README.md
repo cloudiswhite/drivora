@@ -68,7 +68,7 @@ Letak rel, peron, dan perlintasan berasal dari OpenStreetMap lewat Overture Maps
 
 ## Suara
 
-Semua suara disintesis di peramban, tanpa berkas rekaman. `js/bunyi-mesin.js` meletupkan tiap silinder menurut urutan nyalanya, lalu melewatkannya ke header, pipa, dan peredam. Tiap mobil punya karakter sendiri di daftar `WATAK`: jumlah dan susunan silinder, panjang pipa, dengung, ketukan diesel, siulan turbo, dan kedap kabin. Angkanya perkiraan menurut jenis mesin, bukan rekaman mobil tertentu.
+Suara mesin disintesis di peramban. Suasana kota, angin, hujan, air, burung, jangkrik, guruh, dan keramaian memakai rekaman asli di folder `suara/`; bila berkasnya tidak ada, game memakai suara sintetis. `js/bunyi-mesin.js` meletupkan tiap silinder menurut urutan nyalanya, lalu melewatkannya ke header, pipa, dan peredam. Tiap mobil punya karakter sendiri di daftar `WATAK`: jumlah dan susunan silinder, panjang pipa, dengung, ketukan diesel, siulan turbo, dan kedap kabin. Angkanya perkiraan menurut jenis mesin, bukan rekaman mobil tertentu.
 
 Di bengkel, tab **Mesin** berisi delapan knalpot, header, letupan, katup buang turbo, dan suara mobil listrik. Tekan **Dengarkan suara mesin** untuk mencobanya.
 
@@ -95,6 +95,9 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - `index.html`, `style.css`, `js/`: game
 - `js/modif.js` dan `js/bengkel.js`: bengkel modifikasi. Tambah pilihan baru di daftar `MODIF`.
 - `js/audio.js`, `js/bunyi-mesin.js`, `js/suasana.js`: suara mobil, perender mesin, dan suasana
+- `suara/`: rekaman suasana (MP3), diolah ulang dari kumpulan suara Blanket
+- `js/bayang.js`: bayangan matahari dua tingkat (dekat dan jauh)
+- `js/motor.js`: model sepeda motor dan pengendara dengan ukuran asli
 - `js/zona.js`: pembagian peta menjadi zona dan radius muat
 - `js/rel.js`: rel, stasiun, palang pintu, dan kereta
 - `js/detail.js`: detail gedung, rambu, penunjuk arah, dan perabot jalan
@@ -113,4 +116,5 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Pohon, rumput, daun teh, noda, dan fasad dari [Poly Haven](https://polyhaven.com) dan [ambientCG](https://ambientcg.com), CC0.
 - Cuaca dari [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Layanan gratisnya untuk pemakaian nonkomersial.
 - three.js, PeerJS, dan qrcode-generator berlisensi MIT. Huruf Overpass berlisensi SIL OFL. Teks lisensinya ada di `pustaka/`.
+- Rekaman suasana di `suara/` dipotong dan diolah ulang dari kumpulan [Blanket](https://github.com/rafaelmardojai/blanket): kota oleh [gezortenplotz](https://freesound.org/people/gezortenplotz/sounds/44796/), hujan oleh [alex36917](https://freesound.org/people/alex36917/sounds/524605/), guruh oleh [Digifish music](https://freesound.org/people/digifishmusic/sounds/41739/) (CC BY); burung oleh kvgarlic, air oleh gluckose, angin oleh felix.blume (CC0); jangkrik oleh Lisa Redfern dan keramaian oleh stephan (domain publik).
 - Sebagian besar fasad bangunan dan petak parkir adalah perkiraan.
