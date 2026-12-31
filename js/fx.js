@@ -20,7 +20,7 @@ export function obb(v,b){ const hl=v.c.L/2,hw=v.c.W/2,oz=(v.b-v.a)/2,a=b,AL=b.L/
 
 // Lalu lintas mengikuti lajur, menjaga jarak (IDM), berhenti di lampu merah, melambat di tikungan.
 export class Traffic {
-  constructor(world,n,seed=4){ this.W=world; const R=this.R=world.R,r=this.r=rng(seed); this.L=[]; const mix=['pipit','rantau','rantau','pipit','komodo','arjuna','banteng','senyap','rantau','gajah'],cols=['#d8dadb','#1b1d20','#8f969b','#f0f0ec','#7b1d1b','#23405f','#c9c3b4','#3f4a44','#b9bdc1']; if(!R.lanes) return;
+  constructor(world,n,seed=4){ this.W=world; const R=this.R=world.R,r=this.r=rng(seed); this.L=[]; const mix=['pipit','rantau','lincah','wisata','komodo','arjuna','banteng','senyap','dara','gajah','bahari','antar'],cols=['#d8dadb','#1b1d20','#8f969b','#f0f0ec','#7b1d1b','#23405f','#c9c3b4','#3f4a44','#b9bdc1']; if(!R.lanes) return;
     for(let i=0;i<n;i++){ const c=CARS.find(c=>c.id===mix[i%mix.length]),dir=R.opp.length&&i%2?-1:1,ln=dir>0?R.lanes:R.opp,car=buildCar(c,{q:0,color:c.id==='gajah'?'#e8e8e4':cols[r()*cols.length|0]}); world.scene.add(car.group); const lane=c.id==='gajah'?ln[ln.length-1]:ln[r()*ln.length|0]; this.L.push({c,car,dir,d:lane,off:0,s:(i+.5)/n*R.len,v:8,want:.82+r()*.3,down:0,yaw:0,x:0,z:0,ang:0}); } }
   update(dt,p,pl){ // p: {s,d,v} posisi pemain
     const R=this.R,len=R.len,w=x=>{ x%=len; return x<0?x+len:x; }; const lim=(R.limit||60)/3.6;

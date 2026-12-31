@@ -6,7 +6,10 @@ function geo(D,h){ const g=new THREE.BufferGeometry(),q=new Uint16Array(D.b,D.o+
   g.setAttribute('position',new THREE.BufferAttribute(p,3)); g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setIndex(new THREE.BufferAttribute(h.w===2?new Uint16Array(D.b,o,h.i):new Uint32Array(D.b,o,h.i),1)); return g; }
 const semua=(D,o)=>Object.fromEntries(Object.entries(o).map(([k,h])=>[k,geo(D,h)]));
 export const siap=()=>!!LALU;
-export async function muatLalu(){ if(LALU) return; const D=await ambil('mobil/lalu.bin'); LALU={}; for(const id in D.H){ const {H,L}=D.H[id]; LALU[id]={b:semua(D,H.b),w:semua(D,H.w),L:semua(D,L),plate:H.plate,zf:H.zf,zr:H.zr}; } }
+const isiLalu=D=>{ for(const id in D.H){ const {H,L}=D.H[id]; LALU[id]={b:semua(D,H.b),w:semua(D,H.w),L:semua(D,L),plate:H.plate,zf:H.zf,zr:H.zr}; } };
+export async function muatLalu(){ if(LALU) return; const D=await ambil('mobil/lalu.bin'); LALU={}; isiLalu(D); }
+// model sedang mobil yang tidak dipakai lalu lintas baru diunduh saat mobilnya dipilih
+const SD={}; export function muatSedang(id){ if(!LALU||LALU[id]) return Promise.resolve(); return SD[id]||(SD[id]=ambil(`mobil/s_${id}.bin`).then(isiLalu).catch(e=>{ delete SD[id]; throw e; })); }
 export const lalu=id=>LALU?.[id], hero=id=>HERO[id];
 export function muatHero(id){ return WAIT[id]||(WAIT[id]=ambil(`mobil/${id}.bin`).then(D=>HERO[id]={b:semua(D,D.H.b),w:semua(D,D.H.w),plate:D.H.plate,zf:D.H.zf,zr:D.H.zr}).catch(e=>{ delete WAIT[id]; throw e; })); }
 // gabungkan beberapa geometri (dengan matriks) menjadi satu, warna tetap byte
