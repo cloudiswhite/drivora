@@ -1,0 +1,55 @@
+// Bagian kabin yang terlihat pengemudi: dasbor melengkung, panel instrumen, setir berjari, pilar, pintu, dan kaca depan.
+import * as THREE from 'three';
+import { merge, at, cyl } from './carmesh.js';
+const lerp=(a,b,t)=>a+(b-a)*t, C=c=>new THREE.Color(c), V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+// kulit halus: butiran dan bayangan lipatan dihitung dari posisi, jadi tidak perlu berkas gambar
+export function bahanKabin({butir=.09,...o},y0,y1){ const m=new THREE.MeshStandardMaterial({vertexColors:true,...o}); m.onBeforeCompile=s=>{ s.uniforms.kY={value:new THREE.Vector2(y0,y1)}; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 kP;').replace('#include <begin_vertex>','#include <begin_vertex>\nkP=position;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 kP; uniform vec2 kY; float kh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+      float kn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(kh(i),kh(i+vec3(1,0,0)),f.x),mix(kh(i+vec3(0,1,0)),kh(i+vec3(1,1,0)),f.x),f.y),mix(mix(kh(i+vec3(0,0,1)),kh(i+vec3(1,0,1)),f.x),mix(kh(i+vec3(0,1,1)),kh(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      { vec3 q=kP*620.; float a=kn(q); normal=normalize(normal+(vec3(kn(q+vec3(1.3,0,0)),kn(q+vec3(0,1.3,0)),kn(q+vec3(0,0,1.3)))-a)*${butir.toFixed(3)}*smoothstep(1.7,.4,length(vViewPosition))); }`)
+    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+      { float ao_=mix(.16,1.,smoothstep(kY.x,kY.y,kP.y)); reflectedLight.indirectDiffuse*=ao_*3.7; reflectedLight.indirectSpecular*=ao_*1.4; reflectedLight.directDiffuse*=.75; }`); }; m.customProgramCacheKey=()=>'kabin'+butir; return m; }
+// profil disapu sepanjang jalur: P daftar [a,b,warna], posisi(s,a,b) memberi titik; warna baru memulai lipatan tajam
+function sapu(P,S,titik,L,balik){ let i=0; while(i<P.length-1){ let j=i+1; while(j<P.length-1&&P[j][2]===P[i][2]) j++; const pos=[],idx=[],n=j-i+1; for(const s of S) for(let k=i;k<=j;k++) pos.push(...titik(s,P[k][0],P[k][1])); for(let a=0;a<S.length-1;a++) for(let k=0;k<n-1;k++){ const p=a*n+k,q=p+1,r=p+n,t=r+1; balik?idx.push(p,r,q,q,r,t):idx.push(p,q,r,q,t,r); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); L.push([g,P[i][2]]); i=j; } }
+const halus=(p,n=4)=>new THREE.CatmullRomCurve3(p.map(q=>V3(q[0],q[1],0)),false,'catmullrom',.4).getPoints((p.length-1)*n).map(q=>[q.x,q.y]);
+const bulat=(w,h,r)=>{ const s=new THREE.Shape(),x=w/2,y=h/2; s.moveTo(-x+r,-y); s.lineTo(x-r,-y); s.quadraticCurveTo(x,-y,x,-y+r); s.lineTo(x,y-r); s.quadraticCurveTo(x,y,x-r,y); s.lineTo(-x+r,y); s.quadraticCurveTo(-x,y,-x,y-r); s.lineTo(-x,-y+r); s.quadraticCurveTo(-x,-y,-x+r,-y); return s; };
+const tebal=(s,d,b,n=3)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:n,curveSegments:10}).translate(0,0,-d/2);
+export const papan=(w,h,d,r=.012,b=.004)=>tebal(bulat(w-2*b,h-2*b,Math.min(r,(Math.min(w,h)-2*b)/2.05)),Math.max(.001,d-2*b),b);
+const gaya={hatch:['#24272a','#7d8488','#2e3135'],mpv:['#26282b','#6f5136','#a59a88'],sedan:['#1d1f22','#5b3d28','#8c7f6d'],suv:['#232629','#8a9094','#33363a'],pickup:['#27292c','#6d7377','#3a3c3f'],fastback:['#1b1d20','#b9bdbf','#d5d2ca'],coupe:['#17181a','#8f1f1c','#1e2023'],truck:['#34373a','#4a4e52','#55585b']};
+export const warna=c=>{ const g=gaya[c.shape]||gaya.hatch; return [g[0],c.trim||g[1],c.jok||g[2]]; };
+// L menerima bagian matte, T bagian mengilap (krom, trim)
+export function dasbor({e,hw,cy,cz,dy,dz,Hr,rz,roof},c,L,T){ const [D,TR,B]=warna(c),X=[]; for(let i=0;i<=40;i++) X.push(lerp(-1,1,i/40)); const w=hw*.93,lk=(x,y,z)=>[x*w,y-.018*x*x*x*x,z+.085*x*x*x*x];
+  const A=halus([[cz-.03,cy-.03],[cz+.06,Math.min(dy-.005,cy+.012)],[lerp(cz,dz,.55),dy+.004],[dz-.07,dy+.004],[dz-.012,dy-.008],[dz+.022,dy-.034],[dz+.026,dy-.062],[dz+.012,dy-.078]]).map(q=>[...q,D]);
+  const M=halus([[dz+.012,dy-.078],[dz+.022,dy-.084],[dz+.028,dy-.105],[dz+.026,dy-.122],[dz+.014,dy-.128]]).map(q=>[...q,TR]), K=halus([[dz+.014,dy-.128],[dz+.044,dy-.142],[dz+.060,dy-.185],[dz+.052,dy-.25],[dz+.02,dy-.34],[dz-.04,dy-.45],[dz-.13,dy-.58]]).map(q=>[...q,B]);
+  sapu(A,X,(s,z,y)=>lk(s,y,z),L); sapu(M,X,(s,z,y)=>lk(s,y,z),T); sapu(K,X,(s,z,y)=>lk(s,y,z),L);
+  // jahitan di bibir dasbor
+  for(let i=0;i<120;i++){ const x=lerp(-.97,.97,i/119),p=lk(x,dy+.0035,dz-.045); if(Math.abs(p[0]-e.x)<.22) continue; L.push([new THREE.BoxGeometry(.0075,.0016,.0016),'#8d8f90',at(...p)]); }
+  // ventilasi udara
+  for(const x of[-w*.86,-.23,.075,w*.86]){ const k=x/w,z=dz+.030+.085*k**4,y=dy-.103-.018*k**4; T.push([papan(.128,.050,.020,.016,.004),'#b6bcc0',at(x,y,z)],[papan(.116,.040,.024,.013,.003),'#08090a',at(x,y,z+.0015)]); for(let i=0;i<3;i++) L.push([papan(.108,.0035,.010,.0015,.001),'#3b3f43',at(x,y-.011+i*.011,z+.014,-.25)]); L.push([papan(.007,.030,.008,.003,.001),'#24272a',at(x+.012,y,z+.018)]); }
+  // panel iklim dan tombol
+  T.push([papan(.235,.062,.014,.014,.004),'#0c0d0f',at(0,dy-.215,dz+.062,.12)]); for(const x of[-.088,.088]) T.push([cyl(.0215,.0235,.022,28).rotateX(Math.PI/2),'#b9bfc3',at(x,dy-.215,dz+.078,.12)],[cyl(.0175,.0175,.004,28).rotateX(Math.PI/2),'#1b1d20',at(x,dy-.214,dz+.090,.12)],[papan(.002,.010,.002,.0008,.0004),'#ffffff',at(x,dy-.206,dz+.092,.12)]); for(let i=0;i<4;i++) L.push([papan(.026,.018,.008,.004,.002),'#2c3034',at(-.045+i*.03,dy-.215,dz+.070,.12)]);
+  // laci
+  L.push([papan(.40,.006,.006,.002,.001),'#0b0c0d',at(-w*.58,dy-.165,dz+.062)]); T.push([papan(.07,.014,.010,.006,.003),'#9aa1a6',at(-w*.58,dy-.19,dz+.066)]);
+  // pilar A: menyempit ke atas, dilapis kain
+  for(const s of[1,-1]){ const a=V3(s*hw*.872,cy-.02,cz+.075),b=V3(s*hw*roof*.90,Hr-.045,rz+.06),d=b.clone().sub(a),g=cyl(.027,.040,d.length(),16).scale(1.15,1,.72),m=new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.clone().normalize())).setPosition(a.lerp(b,.5)); L.push([g,'#686762',m]); }
+  // pintu: bahu, sandaran tangan, saku
+  const Z=[]; for(let i=0;i<=12;i++) Z.push(lerp(dz-.10,e.z+1.0,i/12)); for(const s of[1,-1]){ const P1=halus([[.035,-.005],[.052,.012],[.085,.010],[.100,-.012],[.098,-.060]]).map(q=>[...q,D]),P2=halus([[.098,-.060],[.092,-.075],[.094,-.115],[.098,-.13]]).map(q=>[...q,TR]),P3=halus([[.098,-.13],[.108,-.165],[.155,-.185],[.165,-.205],[.150,-.225],[.105,-.245],[.100,-.36],[.115,-.52]]).map(q=>[...q,B]); const f=(z,a,y)=>[s*(hw-a),dy+y,z]; sapu(P1,Z,f,L,s<0); sapu(P2,Z,f,T,s<0); sapu(P3,Z,f,L,s<0);
+    T.push([papan(.014,.026,.12,.006,.003),'#c3c8cb',at(s*(hw-.108),dy-.093,e.z-.30)]); for(let i=0;i<3;i++) L.push([papan(.026,.010,.032,.004,.002),'#4a4f54',at(s*(hw-.140),dy-.180,e.z-.24+i*.046)]); }
+  // langit-langit dengan pelindung matahari
+  L.push([papan(hw*roof*1.9,1.7,.03,.12,.012).rotateX(Math.PI/2),'#8b8a84',at(0,Hr-.035,rz+.86)]); for(const s of[1,-1]) L.push([papan(.36,.15,.016,.03,.007).rotateX(Math.PI/2),'#97968f',at(s*.33,Hr-.062,rz+.11,.13)]); L.push([papan(.15,.10,.02,.03,.007).rotateX(Math.PI/2),'#77766f',at(0,Hr-.058,rz+.12)]);
+  // spidometer: rumah dengan kanopi melengkung
+  const iy=e.y-.302,iz=dz+.098,ow=.405,oh=.182,R=bulat(ow,oh,.062),h=bulat(ow-.030,oh-.030,.050); R.holes.push(new THREE.Path(h.getPoints(10))); L.push([tebal(R,.10,.006,3),D,at(e.x,iy+.004,iz-.012,-.16)],[papan(ow-.02,oh-.02,.02,.05,.003),'#060708',at(e.x,iy+.004,iz-.034,-.16)]); if(iy-oh/2<dy) L.push([papan(ow*.9,.16,.10,.03,.01),D,at(e.x,iy-.10,iz-.02)]);
+  T.push([papan(.262,.158,.014,.012,.004),'#0a0b0c',at(-.045,dy+.062,dz+.022,-.12,.14)],[papan(.10,.06,.03,.01,.004),'#1c1e21',at(-.045,dy+.005,dz+.0)]); return {iy,iz}; }
+// setir tiga jari dengan bantalan udara; bidangnya menghadap +z
+export function setir(c,truk){ const r=truk?.225:.184,L=[],T=[]; L.push([new THREE.TorusGeometry(r,.0165,16,72).scale(1,1,1.12),'#1b1c1e']); for(const a of[.55,Math.PI-.55]) L.push([new THREE.TorusGeometry(r-.0035,.0185,14,14,.42).rotateZ(a-.21).scale(1,1,1.08),'#232528']);
+  for(let i=0;i<110;i++){ const a=i/110*Math.PI*2; L.push([new THREE.BoxGeometry(.0052,.0013,.0013),'#75787a',at(Math.cos(a)*(r-.0168),Math.sin(a)*(r-.0168),.0015,0,0,a+Math.PI/2+.45)]); }
+  const jari=(a,w0,w1)=>{ const s=new THREE.Shape(); s.moveTo(.035,-w0); s.quadraticCurveTo(r*.6,-w1*.8,r-.006,-w1); s.lineTo(r-.006,w1); s.quadraticCurveTo(r*.6,w1*.8,.035,w0); s.closePath(); return tebal(s,.012,.004).rotateZ(a); }; for(const a of[-.10,Math.PI+.10]){ L.push([jari(a,.034,.021),'#1f2123',at(0,0,.004)]); const x=Math.cos(a)*r*.68,y=Math.sin(a)*r*.68; T.push([papan(.050,.034,.012,.010,.003),'#0d0e0f',at(x,y,.014,0,0,a>1?a-Math.PI:a)]); for(const q of[-.012,.012]) L.push([papan(.018,.012,.008,.004,.002),'#474c50',at(x+q,y,.021)]); }
+  for(const s of[-1,1]) T.push([jari(-Math.PI/2+s*.17,.012,.010),'#a9afb3',at(s*.012,0,.003)]);
+  const h=new THREE.Shape(); h.moveTo(-.066,.036); h.quadraticCurveTo(0,.054,.066,.036); h.quadraticCurveTo(.078,.018,.066,-.018); h.quadraticCurveTo(.040,-.062,0,-.064); h.quadraticCurveTo(-.040,-.062,-.066,-.018); h.quadraticCurveTo(-.078,.018,-.066,.036); L.push([tebal(h,.018,.012,5),'#1a1b1d',at(0,0,.016)]); T.push([new THREE.TorusGeometry(.0165,.0018,8,32),'#d5dadd',at(0,-.002,.0385)],[cyl(.0022,.0022,.030,8),'#d5dadd',at(0,-.002,.0385)]);
+  const g=new THREE.Group(); g.add(new THREE.Mesh(merge(L),bahanKabin({roughness:.62,butir:.13},-9,-8)),new THREE.Mesh(merge(T),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.55}))); return g; }
+// kaca depan: pantulan dasbor, debu halus yang menyala searah matahari, dan pita teduh di atas
+export function kacaDepan(geo){ const m=new THREE.Mesh(geo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{sky:{value:C('#fff')},sun:{value:C('#fff')},sd:{value:V3(0,1,0)},hi:{value:1}},vertexShader:'varying vec2 p; varying vec3 w; void main(){ p=uv; w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader:`varying vec2 p; varying vec3 w; uniform vec3 sky,sun,sd; uniform float hi; float h(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5); } float n(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
+  void main(){ float y=p.y/hi; vec3 v=normalize(w-cameraPosition); float mu=max(dot(v,sd),0.),d=n(p*38.)*.5+n(p*190.)*.3+n(p*900.)*.2; float pantul=.020*smoothstep(1.,.05,y)*(.75+.25*smoothstep(.35,.6,n(vec2(p.x*7.,p.y*2.5)))); vec3 c=sky*pantul+sun*d*(pow(mu,9.)*.022+pow(mu,90.)*.10)*step(0.,sd.y); float a=.045+.42*smoothstep(.86,1.02,y)+pantul; gl_FragColor=vec4(c+vec3(.02,.05,.055)*sky*.4*smoothstep(.86,1.02,y),a); }`})); m.renderOrder=3; return m; }
