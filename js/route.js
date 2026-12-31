@@ -95,5 +95,5 @@ export class Route {
     this.collideObst(v); }
   collideObst(v){ const c=v.c,hl=c.L/2,hw=c.W/2,oz=(v.b-v.a)/2;
     const a=v.p[0]>>4,b=v.p[2]>>4; for(let i=-1;i<2;i++) for(let j=-1;j<2;j++) for(const t of this.obst.get((a+i)+','+(b+j))||[]){ const dx=t[0]-v.p[0],dz=t[1]-v.p[2],lx=dx*v.X[0]+dz*v.X[2],lz=dx*v.Z[0]+dz*v.Z[2]-oz,qx=Math.max(-hw,Math.min(hw,lx)),qz=Math.max(-hl,Math.min(hl,lz)),ex=qx-lx,ez=qz-lz,d=Math.hypot(ex,ez); if(d>=t[2]||d<1e-5) continue;
-      const nx=(v.X[0]*ex+v.Z[0]*ez)/d,nz=(v.X[2]*ex+v.Z[2]*ez)/d,l=Math.hypot(nx,nz)||1,P=v.toWorld(qx,.6-c.hcg,qz+oz); v.hit(P,[nx/l,0,nz/l],undefined,undefined,.1,.3); v.p[0]+=nx*(t[2]-d); v.p[2]+=nz*(t[2]-d); } }
+      const nx=(v.X[0]*ex+v.Z[0]*ez)/d,nz=(v.X[2]*ex+v.Z[2]*ez)/d,l=Math.hypot(nx,nz)||1,P=v.toWorld(qx,.6-c.hcg,qz+oz); v.lb=Math.min(1.2,Math.max(.3,t[2]*2)); v.hit(P,[nx/l,0,nz/l],undefined,undefined,.1,.3); v.p[0]+=nx*(t[2]-d); v.p[2]+=nz*(t[2]-d); } }
 }

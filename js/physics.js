@@ -19,7 +19,7 @@ export class Vehicle {
     this.gear=1; this.target=1; this.shiftT=0; this.shiftHold=0; this.clutch=1; this.mode='auto'; this.sel='D';
     this.thr=0; this.brk=0; this.hb=0; this.steer=0; this.clutchIn=0; this.tcs=1; this.tcCut=1;
     this.assist={abs:true,tcs:true,esc:true}; this.lamp={abs:0,tcs:0,esc:0}; this.stalled=false;
-    this.acc=[0,0,0]; this.fuel=0; this.dist=0; this.hits=[]; this.acum=0; this.rate=0; this.Tout=0; this.starter=0; this.rot();
+    this.acc=[0,0,0]; this.fuel=0; this.dist=0; this.hits=[]; this.bentur=[]; this.rs=null; this.acum=0; this.rate=0; this.Tout=0; this.starter=0; this.rot();
   }
   rot(){ const [x,y,z,w]=this.q; // kolom matriks: kanan, atas, belakang
     this.X=[1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w)]; this.Y=[2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w)]; this.Z=[2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y)]; }
@@ -40,15 +40,17 @@ export class Vehicle {
   // impuls di titik dunia P, searah normal n; ov = kecepatan lawan, om = massa lawan
   hit(P,n,ov=[0,0,0],om=Infinity,e=.15,mu=.35){
     const r=[P[0]-this.p[0],P[1]-this.p[1],P[2]-this.p[2]], v=this.velAt(...r), d=[v[0]-ov[0],v[1]-ov[1],v[2]-ov[2]];
-    const vn=d[0]*n[0]+d[1]*n[1]+d[2]*n[2]; if(vn>=0) return 0;
+    const vn=d[0]*n[0]+d[1]*n[1]+d[2]*n[2]; if(vn>=0){ this.lb=this.Eh=0; return 0; }
     const inv=(q)=>{ const c=[r[1]*q[2]-r[2]*q[1],r[2]*q[0]-r[0]*q[2],r[0]*q[1]-r[1]*q[0]], l=[this.X,this.Y,this.Z].map(A=>A[0]*c[0]+A[1]*c[1]+A[2]*c[2]);
       return 1/this.c.mass+1/om+l[0]*l[0]/this.I[0]+l[1]*l[1]/this.I[1]+l[2]*l[2]/this.I[2]; };
     const j=-(1+e)*vn/inv(n); let t=[d[0]-vn*n[0],d[1]-vn*n[1],d[2]-vn*n[2]]; const tl=Math.hypot(...t);
     let J=[n[0]*j,n[1]*j,n[2]*j]; if(tl>1e-4){ t=t.map(x=>x/tl); const jt=Math.min(mu*j,tl/inv(t)); J=J.map((x,i)=>x-t[i]*jt); }
     for(let i=0;i<3;i++) this.v[i]+=J[i]/this.c.mass;
     const c=[r[1]*J[2]-r[2]*J[1],r[2]*J[0]-r[0]*J[2],r[0]*J[1]-r[1]*J[0]]; [this.X,this.Y,this.Z].forEach((A,i)=>this.w[i]+=(A[0]*c[0]+A[1]*c[1]+A[2]*c[2])/this.I[i]);
+    // energi yang habis untuk meremukkan logam; saat bertemu kendaraan lain dibagi dua
+    const E=this.Eh=.5*j*-vn*(1-e)*(om===Infinity?1:.5); if(E>150&&-vn>.8) this.bentur.push({E,vn:-vn,w:this.lb||0,p:[r[0]*this.X[0]+r[1]*this.X[1]+r[2]*this.X[2],r[0]*this.Y[0]+r[1]*this.Y[1]+r[2]*this.Y[2]+this.c.hcg,r[0]*this.Z[0]+r[1]*this.Z[1]+r[2]*this.Z[2]-(this.b-this.a)/2],n:[this.X,this.Y,this.Z].map(A=>A[0]*n[0]+A[1]*n[1]+A[2]*n[2])}); this.lb=0;
     if(-vn>.35) this.hits.push(-vn); return j; }
-  start(){ if(!this.on){ this.starter=.9; } }
+  start(){ if(this.rs?.mati) return; if(!this.on){ this.starter=.9; } }
   stop(){ this.on=false; this.stalled=false; }
   shift(d){ // +1 / -1 oleh pengemudi
     if(this.mode==='auto'){ const o=['R','N','D'], i=clamp(o.indexOf(this.sel)+d,0,2); if(o[i]!==this.sel){ if(Math.abs(this.speed)>2.5&&(o[i]==='R'||(o[i]==='D'&&this.speed<0))) return 'Berhenti dulu'; this.sel=o[i]; this.request(o[i]==='D'?1:o[i]==='R'?-1:0); } return; }
@@ -100,7 +102,7 @@ export class Vehicle {
     const add=(f,r)=>{ F[0]+=f[0];F[1]+=f[1];F[2]+=f[2]; T[0]+=r[1]*f[2]-r[2]*f[1];T[1]+=r[2]*f[0]-r[0]*f[2];T[2]+=r[0]*f[1]-r[1]*f[0]; };
     // suspensi
     const L=c.wb, d0=this.steer*c.steerMax, tn=Math.tan(d0);
-    for(let i=0;i<4;i++){ const w=W[i]; w.steer=w.f?Math.atan(tn/(1-tn*w.x/L*.6)):0;
+    for(let i=0;i<4;i++){ const w=W[i]; w.steer=(w.f?Math.atan(tn/(1-tn*w.x/L*.6)):0)+(this.rs?this.rs.toe[i]:0);
       const hx=p[0]+X[0]*w.x+Z[0]*w.z, hy=p[1]+X[1]*w.x+Z[1]*w.z, hz=p[2]+X[2]*w.x+Z[2]*w.z, n=w.g.n;
       const den=Y[0]*n[0]+Y[1]*n[1]+Y[2]*n[2]; w.hx=hx; w.hz=hz; w.hy=hy;
       if(w.gx===undefined||w.g.x!==w.gx){ w.gx=w.g.x; }
@@ -116,17 +118,17 @@ export class Vehicle {
       w.ux=(w.ux+h*Vs)/(1+h*av/sx); w.uy=(w.uy-h*Vy)/(1+h*av/sy);
       const kl=Math.max(S.kpk*1.4,Math.abs(Vs)/Math.max(av,.3)), all=Math.max(S.apk*1.4,Math.abs(Vy)/Math.max(av,.3)); w.ux=clamp(w.ux,-kl*sx,kl*sx); w.uy=clamp(w.uy,-all*sy,all*sy);
       const lo=Math.max(0,1-av/4); w.kap=w.ux/sx; w.alp=w.uy/sy; const kx=(w.ux+lo*.02*Vs)/sx/S.kpk, ky=(w.uy-lo*.05*Vy)/sy/S.apk, s=Math.hypot(kx,ky)+1e-6;
-      let mu=S.mu*c.mu*(S.loose?c.loose:S.wet?c.wet:1)*(1-.12*(f/w.Fz0-1)); if(mu<.05)mu=.05;
+      let mu=S.mu*c.mu*(S.loose?c.loose:S.wet?c.wet:1)*(1-.12*(f/w.Fz0-1)); if(this.rs) mu*=this.rs.cengkeram[i]; if(mu<.05)mu=.05;
       if(w.g.depth>0){ const Vp=(23-w.g.depth*900)*(c.mass>4000?1.25:1)*Math.sqrt(.2/c.tw); mu*=1-.88*clamp((av-Vp*.75)/(Vp*.45),0,1); } // selip air
       const F0=mu*f*Math.sin(S.C*Math.atan(S.B*s)); w.s=s; w.mu=mu; w.vs=Math.hypot(Vs,Vy); w.Fx=F0*kx/s; w.Fy=F0*ky/s; w.vx=Vx;
       const dr=w.g.depth>0?-Math.sign(Vx)*Math.min(av*av*w.g.depth*220*c.tw,w.Fz*.3):0, fx=w.Fx+dr;
       add([n[0]*f+a[0]*fx+b[0]*w.Fy,n[1]*f+a[1]*fx+b[1]*w.Fy,n[2]*f+a[2]*fx+b[2]*w.Fy],r); }
     // mesin
-    if(this.hid>0) this.hid-=h; let rpm=this.we*RPM, Te=0, thr=this.thr*this.tcCut; const rt=this.ratio(), Ie=c.Ie;
+    if(this.hid>0) this.hid-=h; const kuat=this.rs?this.rs.tenaga*this.rs.panasK:1; let rpm=this.we*RPM, Te=0, thr=this.thr*this.tcCut; const rt=this.ratio(), Ie=c.Ie;
     if(c.ev){ const reg=this.on&&this.gear?Math.min(1,Math.max(0,Math.abs(rpm)-250)/900)*c.mass*G*.13*c.R/Math.abs(rt||9):0; const pk=curveAt(c.curve,Math.abs(rpm)); this.boost=lerp(this.boost,thr,Math.min(1,h*14));
-      Te=this.on?(Math.abs(rpm)>c.red?0:this.boost*pk)-Math.sign(rpm)*Math.max(0,1-this.thr*6)*Math.min(reg,pk):0; if(!this.gear) Te=-this.we*.05; }
+      Te=this.on?(Math.abs(rpm)>c.red?0:this.boost*pk*kuat)-Math.sign(rpm)*Math.max(0,1-this.thr*6)*Math.min(reg,pk):0; if(!this.gear) Te=-this.we*.05; }
     else { const Tf=c.disp*(7+rpm*(c.diesel?.0065:.0034)); let Tw=curveAt(c.curve,Math.max(rpm,100));
-      if(c.turbo){ const tg=thr*clamp((rpm-c.idle*.9)/(c.idle*1.0),0,1); this.boost+=(tg-this.boost)*Math.min(1,h/(tg>this.boost?c.turbo*.6:.25)); Tw*=.55+.45*this.boost; }
+      if(c.turbo){ const tg=thr*clamp((rpm-c.idle*.9)/(c.idle*1.0),0,1); this.boost+=(tg-this.boost)*Math.min(1,h/(tg>this.boost?c.turbo*.6:.25)); Tw*=.55+.45*this.boost; } Tw*=kuat;
       if(rpm>c.red) this.limiter=.05; this.limiter-=h; let t=thr; if(this.shiftT>0) t=this.target<this.gear&&this.target>0&&Math.abs(this.speed)>3?(rpm<Math.abs(this.speed)/c.R*this.ratio(this.target)*RPM?.7:0):0;
       if(this.limiter>0) t=0; const idle=clamp(Tf/(Tw+Tf)+(c.idle*(this.hid>0?1.25:1)-rpm)*.0035,0,this.mode==='clutch'?.35:this.hid>0?1:.6); if(rpm<c.idle*1.5&&this.shiftT<=0) t=Math.max(t,idle);
       Te=this.on?t*(Tw+Tf)-Tf:-Tf; if(this.on&&rpm<c.idle*.42){ this.on=false; this.stalled=true; } }
@@ -146,8 +148,8 @@ export class Vehicle {
     if(c.ctr){ lock(W[0],W[2],c.ctr/2); lock(W[1],W[3],c.ctr/2); }
     // rem
     const tb=c.brake*m*G*c.R;
-    for(const w of W){ const fade=1-clamp((w.temp-420)/500,0,.6); let b=tb*(w.f?c.bias:1-c.bias)/2*Math.min(1,Math.max(this.brk*w.abs,w.esc))*fade; if(!w.f) b+=this.hb*Math.max(m*G*.36*c.R,0);
-      const heat=b*Math.abs(w.om)*h; w.temp+=heat/(w.f?m*3.3:m*2.4)-(w.temp-30)*h*(.004+Math.abs(w.vx||0)*.00085);
+    for(let i=0;i<4;i++){ const w=W[i],fade=1-clamp((w.temp-420)/500,0,.6); let b=tb*(w.f?c.bias:1-c.bias)/2*Math.min(1,Math.max(this.brk*w.abs,w.esc))*fade; if(!w.f) b+=this.hb*Math.max(m*G*.36*c.R,0);
+      if(this.rs) b+=this.rs.seret[i]*w.Fz*.5*c.R; const heat=b*Math.abs(w.om)*h; w.temp+=heat/(w.f?m*3.3:m*2.4)-(w.temp-30)*h*(.004+Math.abs(w.vx||0)*.00085);
       const rr=w.air?.5:(S=>w.Fz*c.R*(S.rr*(S.loose?1/c.loose:1)+(m>4000?.004:0)))(w.g.surf), dw=h*(b+rr)/w.I; w.om=Math.abs(w.om)<=dw?0:w.om-Math.sign(w.om)*dw; w.ang+=w.om*h; }
     // udara
     const sp=Math.hypot(...v), q=.5*RHO*sp; F[0]-=q*c.cda*v[0];F[1]-=q*c.cda*v[1];F[2]-=q*c.cda*v[2];

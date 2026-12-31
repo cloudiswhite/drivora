@@ -1,4 +1,5 @@
 // Asap ban, debu, cipratan air, bekas ban, dan lalu lintas.
+import { lukai } from './rusak.js';
 import * as THREE from 'three';
 import { buildCar } from './carmesh.js';
 import { CARS } from './cars.js';
@@ -16,7 +17,7 @@ export function obb(v,b){ const hl=v.c.L/2,hw=v.c.W/2,oz=(v.b-v.a)/2,a=b,AL=b.L/
       for(const n of[...A,...B]){ const D=ex*n[0]+ez*n[1],pr=(M,w,l)=>w*Math.abs(M[0][0]*n[0]+M[0][1]*n[1])+l*Math.abs(M[1][0]*n[0]+M[1][1]*n[1]),o=pr(A,AW,AL)+pr(B,hw,hl)-Math.abs(D); if(o<=0){ best=0; break; } if(o<best){ best=o; const g=D<0?-1:1; bn=[n[0]*g,0,n[1]*g]; } } if(!best) return null;
       const pts=[],corner=(M,w,l,x,z,O,ow,ol,ox,oz2)=>{ for(let i=0;i<4;i++){ const p=[x+(i&1?1:-1)*w*M[0][0]+(i&2?1:-1)*l*M[1][0],z+(i&1?1:-1)*w*M[0][1]+(i&2?1:-1)*l*M[1][1]],qx=p[0]-ox,qz=p[1]-oz2; if(Math.abs(qx*O[0][0]+qz*O[0][1])<=ow+.02&&Math.abs(qx*O[1][0]+qz*O[1][1])<=ol+.02) pts.push(p); } }; corner(B,hw,hl,cx,cz,A,AW,AL,a.x,a.z); corner(A,AW,AL,a.x,a.z,B,hw,hl,cx,cz);
       const mp=pts.length?pts.reduce((q,p)=>[q[0]+p[0]/pts.length,q[1]+p[1]/pts.length],[0,0]):[(cx+a.x)/2,(cz+a.z)/2],bp=[mp[0],v.p[1]-v.c.hcg+.6,mp[1]];
-      return {n:bn,p:bp,o:best}; }
+      const tx=-bn[2],tz=bn[0]; let lo=1e9,hi=-1e9; for(const p of pts){ const q=p[0]*tx+p[1]*tz; lo=Math.min(lo,q); hi=Math.max(hi,q); } v.lb=pts.length?Math.max(.5,hi-lo):.5; return {n:bn,p:bp,o:best,w:v.lb}; }
 
 // Lalu lintas mengikuti lajur, menjaga jarak (IDM), berhenti di lampu merah, melambat di tikungan.
 export class Traffic {
@@ -30,8 +31,8 @@ export class Traffic {
       for(const L of R.lights){ const g=ahead(L.s)-4.2-a.c.L/2; if(g>0&&g<60&&R.light(L,this.W.t)!=='g'&&g>a.v*a.v/9){ if(g<gap){ gap=g; vl=0; } } }
       let v0=lim*a.want*(a.c.id==='gajah'?.75:1); for(let q=0;q<50;q+=10){ const k=Math.abs(R.at(a.s+q*a.dir).k); v0=Math.min(v0,Math.sqrt(2.3/Math.max(k,1e-4)+3*q)); } for(const b of R.bumps){ const g=ahead(b); if(g<25) v0=Math.min(v0,4+g*.3); } const cond=R.cond==='snow'||R.cond==='ice'?.55:R.cond==='dry'?1:.82; v0*=cond;
       if(a.down>0){ a.down-=dt; a.v=Math.max(0,a.v-dt*7); } else { gap=Math.max(gap,.3); const ss=2.2+a.v*1.35+a.v*(a.v-vl)/(2*Math.sqrt(1.6*2.6)),ac=1.6*(1-Math.pow(a.v/Math.max(v0,.5),4)-(gap<150?Math.pow(Math.max(ss,0)/gap,2):0)); a.ac=clamp(ac,-7.5,1.6); a.v=Math.max(0,a.v+a.ac*dt); }
-      a.s=w(a.s+a.v*a.dir*dt); let rel=w(a.s-p.s); if(rel>len/2) rel-=len; const far=Math.min(520,len*.42); const ns=w(p.s-Math.sign(rel)*far); if(Math.abs(rel)>far+30&&len>1400&&!this.L.some(b=>b!==a&&Math.abs(b.d-a.d)<2&&Math.min(w(b.s-ns),w(ns-b.s))<30)){ a.s=ns; a.v=Math.min(lim*.7,14); a.down=0; a.off=0; }
+      a.s=w(a.s+a.v*a.dir*dt); let rel=w(a.s-p.s); if(rel>len/2) rel-=len; const far=Math.min(520,len*.42); const ns=w(p.s-Math.sign(rel)*far); if(Math.abs(rel)>far+30&&len>1400&&!this.L.some(b=>b!==a&&Math.abs(b.d-a.d)<2&&Math.min(w(b.s-ns),w(ns-b.s))<30)){ a.s=ns; a.rsk?.perbaiki(); a.v=Math.min(lim*.7,14); a.down=0; a.off=0; }
       const P=R.at(a.s,a.d+a.off),o=a.car,yaw=P.yaw+(a.dir<0?Math.PI:0); a.x=P.x;a.y=P.y;a.z=P.z;a.yaw=yaw;a.vx=P.tx*a.v*a.dir;a.vz=P.tz*a.v*a.dir; const g=o.group,D=Math.hypot(P.x-pl.p[0],P.z-pl.p[2]); g.visible=D<650; if(!g.visible) continue; g.position.set(P.x,P.y,P.z); g.rotation.set(Math.atan(P.gr)*a.dir,yaw,0,'YXZ'); a.ang-=a.v*dt/a.c.R; for(const q of o.wheels) q.spin.rotation.x=a.ang;
       const n=this.W.dark; o.M.head.emissiveIntensity=n?4:0; o.M.tail.emissiveIntensity=(a.ac<-.6||a.v<.3?2.6:0)+(n?.8:0); const bl=a.down>0&&this.W.t%0.8<.4?3:0; o.M.sigL.emissiveIntensity=o.M.sigR.emissiveIntensity=bl; } }
-  collide(v){ for(const a of this.L){ const h=obb(v,{x:a.x,z:a.z,yaw:a.yaw,L:a.c.L,W:a.c.W}); if(!h) continue; const bn=h.n,j=v.hit(h.p,bn,[a.vx,0,a.vz],a.c.mass,.1,.35); v.p[0]+=bn[0]*h.o*.5; v.p[2]+=bn[2]*h.o*.5; if(j){ const P=this.R.at(a.s),f=-(bn[0]*P.tx+bn[2]*P.tz)*a.dir*j/a.c.mass,l=-(bn[0]*-P.tz+bn[2]*P.tx)*j/a.c.mass; a.v=Math.max(0,a.v+f); a.off=clamp(a.off+l*.12,-1,1); if(j/a.c.mass>.4) a.down=7; } } }
+  collide(v){ for(const a of this.L){ const h=obb(v,{x:a.x,z:a.z,yaw:a.yaw,L:a.c.L,W:a.c.W}); if(!h) continue; const bn=h.n,j=v.hit(h.p,bn,[a.vx,0,a.vz],a.c.mass,.1,.35); v.p[0]+=bn[0]*h.o*.5; v.p[2]+=bn[2]*h.o*.5; const rk=j&&v.rusakLain?lukai(a,v,h):0; if(j){ const P=this.R.at(a.s),f=-(bn[0]*P.tx+bn[2]*P.tz)*a.dir*j/a.c.mass,l=-(bn[0]*-P.tz+bn[2]*P.tx)*j/a.c.mass; a.v=Math.max(0,a.v+f); a.off=clamp(a.off+l*.12,-1,1); if(j/a.c.mass>.4) a.down=rk>.2?30:7; } } }
 }
