@@ -24,11 +24,16 @@ Lalu buka `http://localhost:8000`.
 
 Buka menu, bagian **Main bersama**, lalu isi nama Anda.
 
-- **Umum**: bertemu siapa saja di peta yang sama. Satu kamar menampung 10 orang, lalu kamar berikutnya dibuka otomatis.
-- **Kamar teman**: tekan "Salin tautan undangan" dan kirim ke teman. Hanya yang punya kodenya yang bisa masuk.
+- **Umum** (bawaan): tiap peta punya satu ruang, dan semua pemain di peta itu berkumpul di sana.
+- **Kamar privat**: tekan "Salin tautan undangan" dan kirim ke teman. Hanya yang punya kodenya yang bisa masuk.
+- **Sendiri**: tanpa pemain lain.
 - Saat mengemudi, tekan **Enter** atau tombol obrolan untuk menulis pesan, melihat daftar pemain, menemui, atau membisukan pemain.
 
-Tidak ada server permainan. Pemain pertama di sebuah peta menjadi tuan rumah dan meneruskan kabar pemain lain lewat WebRTC; bila ia keluar, pemain lain mengambil alih. Server publik PeerJS (`0.peerjs.com`) hanya mempertemukan perangkat. Akibatnya alamat IP dapat terlihat oleh sesama pemain, dan sebagian jaringan kantor atau seluler bisa menghalangi sambungan. Lampu merah memakai jam yang sama untuk semua pemain; mobil lalu lintas dan cuaca tetap dihitung di perangkat masing-masing.
+Tidak ada server permainan. Pemain pertama di sebuah peta menjadi tuan rumah dan meneruskan kabar pemain lain; bila ia keluar, pemain lain mengambil alih. Satu ruang menampung paling banyak 32 pemain. Server publik PeerJS (`0.peerjs.com`) mempertemukan perangkat, dan semua sambungan antar pemain dilewatkan server perantara (TURN) milik PeerJS. Alamatnya diatur di `JARINGAN` dalam `js/kamar.js`; bila pemainnya banyak, sebaiknya ganti dengan server TURN sendiri. Lampu merah memakai jam yang sama untuk semua pemain; mobil lalu lintas dan cuaca tetap dihitung di perangkat masing-masing.
+
+## Kerusakan mobil
+
+`js/rusak.js` mengubah energi benturan yang hilang menjadi kedalaman penyok dengan rumus Campbell (dasar program rekonstruksi kecelakaan CRASH3). Bagian yang penyok adalah bagian yang kena, dan akibatnya ikut ke cara mobil berjalan: lampu dan kaca pecah, radiator bocor lalu mesin panas, tenaga turun, roda bengkok sehingga setir menarik ke satu sisi. Kekakuan bagian depan memakai nilai rata-rata hasil uji tabrak; samping, belakang, dan atap adalah perkiraan. Pilihan **Kerusakan** di menu: Nyata, Tampilan saja, atau Mati. Tombol **Perbaiki mobil** muncul di menu bila mobil rusak.
 
 ## HP sebagai setir
 

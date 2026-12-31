@@ -80,3 +80,4 @@ dl{margin:0;display:grid;gap:4px}dl div{display:flex;justify-content:space-betwe
 .touch #ngobrol{bottom:auto;top:calc(var(--t) + 78px);width:min(300px,34vw)}.touch #chatlog{max-height:76px}.touch.ngobrol #ngobrol{width:min(430px,56vw);z-index:4}
 @media(max-height:460px){.touch.ngobrol #ngobrol{top:var(--t);max-height:calc(100dvh - 2*var(--t));gap:5px;padding:9px}.touch.ngobrol #chatlog{height:74px}.touch #sosl{max-height:92px}}
 @media(max-width:700px) and (orientation:portrait){#bar button{width:min(41px,(100vw - 60px)/9)}.touch #ngobrol{top:calc(var(--t) + 212px);width:62vw}.touch.ngobrol #ngobrol{left:8px;right:8px;top:calc(var(--t) + 54px);width:auto}}
+#rskb{margin-top:12px;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--yel);color:var(--ink);font-weight:800;font-size:15px}#rskd dt{flex:none}
