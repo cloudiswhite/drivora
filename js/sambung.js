@@ -1,7 +1,7 @@
 // Sambungan HP ke komputer saat game berjalan di situs sendiri (bukan di claude.ai).
 // Memakai WebRTC: setelah tersambung, gerakan setir dikirim langsung dari HP ke komputer. Server PeerJS hanya mempertemukan keduanya.
 // Bentuknya sama dengan saluran `room` claude.ai, jadi hp.js tidak perlu tahu bedanya. Kode acak di QR menjadi kuncinya.
-const muat=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{ const s=document.createElement('script'); s.src='pustaka/peerjs.min.js'; s.onload=y; s.onerror=()=>n(Error('pustaka')); document.head.append(s); });
+export const muat=()=>window.Peer?Promise.resolve():new Promise((y,n)=>{ const s=document.createElement('script'); s.src='pustaka/peerjs.min.js'; s.onload=y; s.onerror=()=>n(Error('pustaka')); document.head.append(s); });
 const acak=()=>'sm-'+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
 export const kodeHp=()=>/^#hp=(sm-[0-9a-f]{24})$/.exec(location.hash)?.[1]||null;
 export class RuangWeb{

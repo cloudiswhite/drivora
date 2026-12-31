@@ -74,7 +74,7 @@ export class Route {
     for(let i=0;i<N;i++){ const R=def.hw+def.sh; if(def.walk) this.limL[i]=this.limR[i]=def.hw+def.walk; if(def.rail==='all') this.limL[i]=this.limR[i]=R;
       if(def.rail==='drop') for(const s of[-1,1]){ const X=this.x[i]-this.tz[i]*s*22,Z=this.z[i]+this.tx[i]*s*22; if(this.grid(X,Z)<this.y[i]-2.2) (s<0?this.limL:this.limR)[i]=R; } }
     if(def.rail==='drop') for(const a of[this.limL,this.limR]){ const c=a.slice(); for(let i=0;i<N;i++) for(let j=-4;j<=4;j++) if(c[this.M(i+j)]<99) a[i]=c[this.M(i+j)]; } }
-  light(L,t){ const c=(t+L.off)%26; return c<13?'g':c<16?'y':'r'; }
+  light(L,t){ const c=(t+(this.dt0||0)+L.off)%26; return c<13?'g':c<16?'y':'r'; }
   set(cond,rough){ // kondisi jalan dan kerusakan
     this.cond=cond; this.rough=rough; const map=CONDS[cond]; this.map=map; this.holes=[]; this.pud=[]; const r=rng(77),hw=this.hw,B=this.N>>3; this.hb=Array.from({length:B+1},()=>[]);
     const put=(list,h)=>{ list.push(h); const m=Math.ceil(h.a/(8*this.ds))+1; for(let j=-m;j<=m;j++){ const b=((h.s/this.ds/8|0)+j+B+1)%(B+1); if(!this.hb[b].includes(h)) this.hb[b].push(h); } };

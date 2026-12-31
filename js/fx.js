@@ -26,6 +26,7 @@ export class Traffic {
     const R=this.R,len=R.len,w=x=>{ x%=len; return x<0?x+len:x; }; const lim=(R.limit||60)/3.6;
     for(const a of this.L){ let gap=1e9,vl=a.v; const ahead=(s)=>w((s-a.s)*a.dir); for(const b of this.L) if(b!==a&&Math.abs(b.d+b.off-a.d-a.off)<2){ const g=ahead(b.s)-(a.c.L+b.c.L)/2; if(g<gap&&g<200){ gap=g; vl=b.dir===a.dir?b.v:0; } }
       const pg=ahead(p.s)-a.c.L/2-pl.c.L/2; if(Math.abs(p.d-a.d)<1.9&&pg<gap&&pg<200&&pg>-3){ gap=pg; vl=p.v*a.dir; }
+      for(const q of this.lain||[]){ if(q.rs==null) continue; const g=ahead(q.rs)-(a.c.L+q.c.L)/2; if(Math.abs(q.rd-a.d-a.off)<1.9&&g<gap&&g<200){ gap=g; vl=(q.vx*q.rx+q.vz*q.rz)*a.dir; } }
       for(const L of R.lights){ const g=ahead(L.s)-4.2-a.c.L/2; if(g>0&&g<60&&R.light(L,this.W.t)!=='g'&&g>a.v*a.v/9){ if(g<gap){ gap=g; vl=0; } } }
       let v0=lim*a.want*(a.c.id==='gajah'?.75:1); for(let q=0;q<50;q+=10){ const k=Math.abs(R.at(a.s+q*a.dir).k); v0=Math.min(v0,Math.sqrt(2.3/Math.max(k,1e-4)+3*q)); } for(const b of R.bumps){ const g=ahead(b); if(g<25) v0=Math.min(v0,4+g*.3); } const cond=R.cond==='snow'||R.cond==='ice'?.55:R.cond==='dry'?1:.82; v0*=cond;
       if(a.down>0){ a.down-=dt; a.v=Math.max(0,a.v-dt*7); } else { gap=Math.max(gap,.3); const ss=2.2+a.v*1.35+a.v*(a.v-vl)/(2*Math.sqrt(1.6*2.6)),ac=1.6*(1-Math.pow(a.v/Math.max(v0,.5),4)-(gap<150?Math.pow(Math.max(ss,0)/gap,2):0)); a.ac=clamp(ac,-7.5,1.6); a.v=Math.max(0,a.v+a.ac*dt); }
