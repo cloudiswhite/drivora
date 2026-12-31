@@ -51,6 +51,14 @@ Peta dibagi menjadi zona 300 m. Hanya zona di dalam radius sekitar mobil yang di
 
 Letak rel, peron, dan perlintasan berasal dari OpenStreetMap lewat Overture Maps. Jakarta punya jalur KRL, MRT, dan LRT dengan 14 stasiun, Bandung satu stasiun, dan Yogyakarta dua stasiun. Puncak dan Ubud tidak punya jalur kereta aktif. Palang pintu menutup saat kereta mendekat, lalu lintas berhenti, dan menerobos palang dicatat sebagai pelanggaran. Yang merupakan perkiraan: bentuk stasiun dan kereta, jadwal, tinggi jembatan rel, sambungan rel Jayakarta ke Jakarta Kota, dan ujung rel di Tanah Abang (data asli terputus di dua tempat itu).
 
+## Suara
+
+Semua suara disintesis di peramban, tanpa berkas rekaman. `js/bunyi-mesin.js` meletupkan tiap silinder menurut urutan nyalanya, lalu melewatkannya ke header, pipa, dan peredam. Tiap mobil punya karakter sendiri di daftar `WATAK`: jumlah dan susunan silinder, panjang pipa, dengung, ketukan diesel, siulan turbo, dan kedap kabin. Angkanya perkiraan menurut jenis mesin, bukan rekaman mobil tertentu.
+
+Di bengkel, tab **Mesin** berisi delapan knalpot, header, letupan, katup buang turbo, dan suara mobil listrik. Tekan **Dengarkan suara mesin** untuk mencobanya.
+
+Suasana di `js/suasana.js` mengikuti daerah, jam, cuaca, dan benda di sekitar mobil. Volume mesin dan suasana diatur terpisah di menu.
+
 ## Bengkel modifikasi
 
 Pilih mobil, lalu tekan **Modifikasi mobil**. Pilihan disimpan untuk setiap mobil di peramban.
@@ -71,6 +79,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 
 - `index.html`, `style.css`, `js/`: game
 - `js/modif.js` dan `js/bengkel.js`: bengkel modifikasi. Tambah pilihan baru di daftar `MODIF`.
+- `js/audio.js`, `js/bunyi-mesin.js`, `js/suasana.js`: suara mobil, perender mesin, dan suasana
 - `js/zona.js`: pembagian peta menjadi zona dan radius muat
 - `js/rel.js`: rel, stasiun, palang pintu, dan kereta
 - `js/detail.js`: detail gedung, rambu, penunjuk arah, dan perabot jalan

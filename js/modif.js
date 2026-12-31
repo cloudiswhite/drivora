@@ -40,7 +40,11 @@ export const MODIF=[
   ['jok','dalam','Warna interior',[['','Pabrik','#4a4d50'],W('#1c1e21','Hitam'),W('#7d1d1b','Merah'),W('#6f4a2e','Cokelat'),W('#c8b99c','Krem'),W('#8d9399','Abu-abu')]],
   ['trim','dalam','Trim dasbor',[['','Pabrik','#6d7276'],W('#15171a','Karbon'),W('#6b472c','Kayu'),W('#bfc5c9','Aluminium'),W('#b3211c','Merah')]],
   ['mesin','mesin','Mesin',[['','Pabrik'],['1','Tahap 1'],['2','Tahap 2'],['3','Tahap 3']]],
-  ['knalpot','mesin','Knalpot',[['','Pabrik'],['sport','Sport'],['balap','Balap']],bensin],
+  ['knalpot','mesin','Knalpot',[['','Pabrik'],['senyap','Senyap'],['bulat','Resonator bulat'],['sport','Sport'],['katup','Katup aktif'],['titan','Titanium'],['balap','Balap'],['lurus','Pipa lurus']],bensin],
+  ['header','mesin','Header',[['','Pabrik'],['421','4-2-1 merata'],['41','4-1 balap'],['beda','Tidak sama panjang']],c=>!c.ev&&!c.diesel],
+  ['letup','mesin','Letupan saat gas dilepas',[['','Ikut knalpot'],['mati','Mati'],['halus','Halus'],['keras','Keras']],c=>!c.ev&&!c.diesel],
+  ['bov','mesin','Katup buang turbo',[['','Pabrik'],['semprot','Semprot'],['kicau','Kicau']],(c,m)=>!c.ev&&(!!c.turbo||m.mesin==='3')],
+  ['suara','mesin','Suara berkendara',[['','Pabrik'],['senyap','Lebih senyap'],['masa','Masa depan'],['v8','Tiruan V8']],c=>!!c.ev],
   ['gigi','mesin','Rasio gigi',[['','Pabrik'],['pendek','Cepat tarikan'],['panjang','Irit dan kencang']]],
   ['pindah','mesin','Perpindahan gigi',[['','Pabrik'],['cepat','Lebih cepat']],bensin],
   ['bobot','mesin','Bobot',[['','Pabrik'],['5','Ringan 5%'],['10','Ringan 10%']]],
@@ -48,12 +52,12 @@ export const MODIF=[
 export const boleh=(q,c,m)=>!q[4]||q[4](c,m);
 export const pilihan=(q,m)=>m[q[0]]||'';
 // ---- data teknis setelah dimodifikasi
-export function teknis(c,m={}){ const t=+(m.mesin||0),d=(+(m.tinggi||0))/1000,o={...c,curve:c.curve,ride:[...c.ride],arb:[...c.arb],cl:[...c.cl],gears:c.gears}; const kn={sport:1.02,balap:1.045}[m.knalpot]||1,k=(c.ev?[1,1.10,1.20,1.32]:c.turbo?[1,1.14,1.30,1.48]:[1,1.07,1.16,1.38])[t]*(c.ev?1:kn); if(k!==1) o.curve=c.curve.map(([r,n])=>[r,n*lerp(1+(k-1)*.45,k,clamp(r/(c.red*.45),0,1))]); if(t===3&&!c.turbo&&!c.ev) o.turbo=.6;
+export function teknis(c,m={}){ const t=+(m.mesin||0),d=(+(m.tinggi||0))/1000,o={...c,curve:c.curve,ride:[...c.ride],arb:[...c.arb],cl:[...c.cl],gears:c.gears}; const kn=({senyap:.985,bulat:1.005,sport:1.02,katup:1.025,titan:1.03,balap:1.045,lurus:1.05}[m.knalpot]||1)*({'421':1.012,'41':1.02,beda:.995}[c.diesel?'':m.header]||1),k=(c.ev?[1,1.10,1.20,1.32]:c.turbo?[1,1.14,1.30,1.48]:[1,1.07,1.16,1.38])[t]*(c.ev?1:kn); if(k!==1) o.curve=c.curve.map(([r,n])=>[r,n*lerp(1+(k-1)*.45,k,clamp(r/(c.red*.45),0,1))]); if(t===3&&!c.turbo&&!c.ev) o.turbo=.6;
   if(d){ o.hcg=c.hcg+d; o.H=c.H+d; } const s=m.suspensi,f={sport:[1.18,1.25,1.12],balap:[1.38,1.65,1.25],empuk:[.88,.85,.95]}[s]; if(f){ o.ride=c.ride.map(x=>x*f[0]); o.arb=c.arb.map(x=>x*f[1]); o.zeta=c.zeta*f[2]; } if(d<0&&!f) o.ride=c.ride.map(x=>x*(1-d*2.2));
   const b={sport:[1.08,1,.95],slick:[1.18,.86,.78],hujan:[.98,1.13,1],at:[.94,1,1.22]}[m.ban]; if(b){ o.mu=c.mu*b[0]; o.wet=c.wet*b[1]; o.loose=c.loose*b[2]; } if(m.camber==='2') o.mu*=1.015; if(m.camber==='5') o.mu*=.97; o.brake=c.brake*({sport:1.12,balap:1.28}[m.rem]||1);
   if(m.lebar) o.track=c.track+2*m.lebar/1000; const g={pendek:1.12,panjang:.90}[m.gigi]; if(g) o.final=c.final*g; if(m.pindah) o.shift=c.shift*.55; if(m.bobot) o.mass=Math.round(c.mass*(1-m.bobot/100)); if(m.inci) o.mass+=m.inci*4;
   const cl=[0,0]; let cd=0; if(m.depan==='lip') cl[0]-=.02; if(m.depan==='splitter'){ cl[0]-=.08; cd+=.008; } if(m.depan==='tanduk'){ cd+=.02; o.mass+=28; } if(m.sayap==='bibir'||m.sayap==='atap') cl[1]-=.05; if(m.sayap==='gt'){ cl[1]-=.28; cd+=.045; } if(m.belakang) cl[1]-=m.belakang==='balap'?.09:.04; if(m.atas) cd+={rak:.03,boks:.05,led:.02,petualang:.045}[m.atas]||0; if(/fender|lengkap/.test(m.samping||'')) cd+=.012; o.cl=[c.cl[0]+cl[0],c.cl[1]+cl[1]]; o.cda=c.cda+cd+(d<0?d*.5:d*.6);
-  o.knalpot=m.knalpot||''; o.klakson=m.klakson||''; return o; }
+  o.knalpot=m.knalpot||''; o.header=m.header||''; o.letup=m.letup||''; o.bov=m.bov||''; o.suara=c.ev?m.suara||'':''; if(!c.ev) o.mass-={titan:9,balap:7,lurus:14,sport:3}[m.knalpot]||0; o.klakson=m.klakson||''; return o; }
 // akselerasi dan kecepatan puncak dihitung dengan fisika yang sama, lalu dibandingkan dengan mobil pabrik
 const UK=new Map(),datar={ground:(x,z,o)=>{ o.x=x; o.z=z; o.h=0; o.n=[0,1,0]; o.surf=ASP; o.depth=0; }}; let ASP={name:'Aspal kering',mu:1,rr:.012,rough:0};
 export const aspal=s=>{ ASP=s; };
@@ -120,5 +124,5 @@ export function pasang(car,c,m,tajam=1){ const G=car.group,d=(+(m.tinggi||0))/10
 // bahan tambahan sewarna bodi tanpa corak
 function bodi(P){ const q=new THREE.MeshPhysicalMaterial({color:P.color,metalness:P.metalness,roughness:P.roughness,clearcoat:P.clearcoat,clearcoatRoughness:P.clearcoatRoughness,vertexColors:true}); return q; }
 export function buang(car){ car.group.traverse(x=>{ if(x.userData.modif){ x.geometry.dispose(); x.material.dispose(); } }); }
-export function acak(c){ const m={},r=a=>a[Math.random()*a.length|0]; for(const q of MODIF){ if(q[3]==='teks'||/mesin|knalpot|gigi|pindah|bobot/.test(q[0])||!boleh(q,c,m)) continue; if(Math.random()<(q[1]==='bodi'?.55:.7)){ const v=r(q[3])[0]; if(v) m[q[0]]=v; } } return m; }
+export function acak(c){ const m={},r=a=>a[Math.random()*a.length|0]; for(const q of MODIF){ if(q[3]==='teks'||/^(mesin|knalpot|header|letup|bov|suara|gigi|pindah|bobot)$/.test(q[0])||!boleh(q,c,m)) continue; if(Math.random()<(q[1]==='bodi'?.55:.7)){ const v=r(q[3])[0]; if(v) m[q[0]]=v; } } return m; }
 export function bersih(c,m){ const o={}; if(!m||typeof m!=='object') return o; for(const q of MODIF){ const v=m[q[0]]; if(v===undefined||v==='') continue; if(q[3]==='teks'){ const t=String(v).toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,11); if(t.trim()) o[q[0]]=t; } else if(q[3].some(p=>p[0]===v)||q[0]==='warna'&&/^#[0-9a-f]{6}$/i.test(v)) o[q[0]]=v; } return o; }

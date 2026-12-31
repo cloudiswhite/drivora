@@ -71,7 +71,7 @@ export class Vehicle {
     if(env.collide) env.collide(this); this.dist+=Math.abs(this.speed)*D; }
   logic(D){ // elektronik dan transmisi, 120 Hz
     const c=this.c, W=this.wheels, v=Math.abs(this.speed), rpm=this.rpm; this.shiftHold-=D;
-    if(this.starter>0){ this.starter-=D; if(this.starter<=0){ this.on=true; this.stalled=false; if(!c.ev) this.we=c.idle*1.3/RPM; } }
+    if(this.starter>0){ this.starter-=D; if(this.starter<=0){ this.on=true; this.stalled=false; if(!c.ev){ this.we=c.idle*1.45/RPM; this.hid=1.5; } } }
     if(this.shiftT>0){ this.shiftT-=D; if(this.shiftT<=0){ this.gear=this.target; this.clutch=0; } }
     else this.clutch=Math.min(1,this.clutch+D/(c.shift*.7+.03));
     if(this.mode==='auto'&&this.sel==='D'&&this.shiftT<=0&&this.shiftHold<=0&&this.gear>0&&c.gears.length>1){
@@ -122,13 +122,13 @@ export class Vehicle {
       const dr=w.g.depth>0?-Math.sign(Vx)*Math.min(av*av*w.g.depth*220*c.tw,w.Fz*.3):0, fx=w.Fx+dr;
       add([n[0]*f+a[0]*fx+b[0]*w.Fy,n[1]*f+a[1]*fx+b[1]*w.Fy,n[2]*f+a[2]*fx+b[2]*w.Fy],r); }
     // mesin
-    let rpm=this.we*RPM, Te=0, thr=this.thr*this.tcCut; const rt=this.ratio(), Ie=c.Ie;
+    if(this.hid>0) this.hid-=h; let rpm=this.we*RPM, Te=0, thr=this.thr*this.tcCut; const rt=this.ratio(), Ie=c.Ie;
     if(c.ev){ const reg=this.on&&this.gear?Math.min(1,Math.max(0,Math.abs(rpm)-250)/900)*c.mass*G*.13*c.R/Math.abs(rt||9):0; const pk=curveAt(c.curve,Math.abs(rpm)); this.boost=lerp(this.boost,thr,Math.min(1,h*14));
       Te=this.on?(Math.abs(rpm)>c.red?0:this.boost*pk)-Math.sign(rpm)*Math.max(0,1-this.thr*6)*Math.min(reg,pk):0; if(!this.gear) Te=-this.we*.05; }
     else { const Tf=c.disp*(7+rpm*(c.diesel?.0065:.0034)); let Tw=curveAt(c.curve,Math.max(rpm,100));
       if(c.turbo){ const tg=thr*clamp((rpm-c.idle*.9)/(c.idle*1.0),0,1); this.boost+=(tg-this.boost)*Math.min(1,h/(tg>this.boost?c.turbo*.6:.25)); Tw*=.55+.45*this.boost; }
       if(rpm>c.red) this.limiter=.05; this.limiter-=h; let t=thr; if(this.shiftT>0) t=this.target<this.gear&&this.target>0&&Math.abs(this.speed)>3?(rpm<Math.abs(this.speed)/c.R*this.ratio(this.target)*RPM?.7:0):0;
-      if(this.limiter>0) t=0; const idle=clamp(Tf/(Tw+Tf)+(c.idle-rpm)*.0035,0,this.mode==='clutch'?.35:.6); if(rpm<c.idle*1.5&&this.shiftT<=0) t=Math.max(t,idle);
+      if(this.limiter>0) t=0; const idle=clamp(Tf/(Tw+Tf)+(c.idle*(this.hid>0?1.25:1)-rpm)*.0035,0,this.mode==='clutch'?.35:this.hid>0?1:.6); if(rpm<c.idle*1.5&&this.shiftT<=0) t=Math.max(t,idle);
       Te=this.on?t*(Tw+Tf)-Tf:-Tf; if(this.on&&rpm<c.idle*.42){ this.on=false; this.stalled=true; } }
     this.Tout=Te;
     // roda bebas dulu, lalu kopling sebagai kendala implisit
