@@ -20,6 +20,16 @@ Lalu buka `http://localhost:8000`.
 2. Buka **Settings**, **Pages**. Pada **Source** pilih **Deploy from a branch**, pilih cabang `main` dan folder `/ (root)`, lalu **Save**.
 3. Tunggu beberapa menit. Alamatnya `https://NAMA-AKUN.github.io/NAMA-REPOSITORI/`.
 
+## Main bersama dan obrolan
+
+Buka menu, bagian **Main bersama**, lalu isi nama Anda.
+
+- **Umum**: bertemu siapa saja di peta yang sama. Satu kamar menampung 10 orang, lalu kamar berikutnya dibuka otomatis.
+- **Kamar teman**: tekan "Salin tautan undangan" dan kirim ke teman. Hanya yang punya kodenya yang bisa masuk.
+- Saat mengemudi, tekan **Enter** atau tombol obrolan untuk menulis pesan, melihat daftar pemain, menemui, atau membisukan pemain.
+
+Tidak ada server permainan. Pemain pertama di sebuah peta menjadi tuan rumah dan meneruskan kabar pemain lain lewat WebRTC; bila ia keluar, pemain lain mengambil alih. Server publik PeerJS (`0.peerjs.com`) hanya mempertemukan perangkat. Akibatnya alamat IP dapat terlihat oleh sesama pemain, dan sebagian jaringan kantor atau seluler bisa menghalangi sambungan. Lampu merah memakai jam yang sama untuk semua pemain; mobil lalu lintas dan cuaca tetap dihitung di perangkat masing-masing.
+
 ## HP sebagai setir
 
 1. Buka game di komputer lewat alamat `https`. Alamat `localhost` tidak bisa dibuka dari HP, dan gyro hanya berjalan di `https`.
