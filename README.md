@@ -1,6 +1,6 @@
 # Simulator Mengemudi
 
-Simulator mengemudi 3D di peramban dengan jalan asli Indonesia: Jakarta, Yogyakarta, Bandung, Puncak, dan Ubud. Ada delapan mobil, bengkel modifikasi, lalu lintas, parkir, cuaca asli, dan HP sebagai setir.
+Simulator mengemudi 3D di peramban dengan jalan asli Indonesia: Jakarta, Yogyakarta, Bandung, Puncak, dan Ubud. Ada 24 mobil dari delapan merek, bengkel modifikasi, lalu lintas, parkir, cuaca asli, dan HP sebagai setir.
 
 ![Bengkel modifikasi](galeri/bengkel.jpg)
 
@@ -27,6 +27,21 @@ Lalu buka `http://localhost:8000`.
 3. Di HP, tekan **Mulai menyetir** dan izinkan sensor gerak. Dua putaran membelokkan roda sampai penuh.
 
 Server publik [PeerJS](https://peerjs.com) mempertemukan HP dan komputer. Setelah itu gerakan setir dikirim langsung lewat WebRTC. Beberapa jaringan kantor atau seluler memblokir sambungan langsung. Kalau gagal, pakai Wi-Fi yang sama.
+
+## Mobil
+
+| Merek | Mobil |
+| --- | --- |
+| Walet | Pipit, Rantau, Lincah, Wisata |
+| Kirana | Cakra RS, Dara |
+| Samudra | Bahari, Kelana, Klasik 1974 |
+| Cendana | Arjuna, Mahkota, Pesona |
+| Rimba | Komodo, Banteng, Badak, Kerbau |
+| Setrum | Senyap, Kancil EV, Elang EV |
+| Guntur | Kilat GT, Layang, Petir V10 |
+| Karya | Gajah, Antar |
+
+Semua merek, nama, logo, dan bentuk mobil di sini fiktif. Data teknis ada di `js/cars.js`, bentuk dan logo di `js/bentuk.js`.
 
 ## Bengkel modifikasi
 
@@ -59,4 +74,4 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Langit HDRI dan tekstur dari [Poly Haven](https://polyhaven.com), CC0.
 - Cuaca dari [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Layanan gratisnya untuk pemakaian nonkomersial.
 - three.js, PeerJS, dan qrcode-generator berlisensi MIT. Huruf Overpass berlisensi SIL OFL. Teks lisensinya ada di `pustaka/`.
-- Nama dan merek mobil di game ini fiktif. Sebagian besar fasad bangunan dan petak parkir adalah perkiraan.
+- Sebagian besar fasad bangunan dan petak parkir adalah perkiraan.
