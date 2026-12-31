@@ -1,1 +1,62 @@
-# drivora
+# Simulator Mengemudi
+
+Simulator mengemudi 3D di peramban dengan jalan asli Indonesia: Jakarta, Yogyakarta, Bandung, Puncak, dan Ubud. Ada delapan mobil, bengkel modifikasi, lalu lintas, parkir, cuaca asli, dan HP sebagai setir.
+
+![Bengkel modifikasi](galeri/bengkel.jpg)
+
+## Menjalankan di komputer sendiri
+
+Game ini tidak perlu proses build. Berkasnya hanya harus dibuka lewat server web, bukan dengan klik dua kali pada `index.html`.
+
+```
+python -m http.server 8000
+```
+
+Lalu buka `http://localhost:8000`.
+
+## Menayangkan di GitHub Pages
+
+1. Buka **Settings** repositori ini. Pada akun GitHub gratis, repositori harus publik: **General**, **Danger Zone**, **Change visibility**, **Public**.
+2. Buka **Settings**, **Pages**. Pada **Source** pilih **Deploy from a branch**, pilih cabang `main` dan folder `/ (root)`, lalu **Save**.
+3. Tunggu beberapa menit. Alamatnya `https://NAMA-AKUN.github.io/NAMA-REPOSITORI/`.
+
+## HP sebagai setir
+
+1. Buka game di komputer lewat alamat `https`. Alamat `localhost` tidak bisa dibuka dari HP, dan gyro hanya berjalan di `https`.
+2. Di menu, tekan **Hubungkan HP**, lalu pindai kode QR dengan kamera HP.
+3. Di HP, tekan **Mulai menyetir** dan izinkan sensor gerak. Dua putaran membelokkan roda sampai penuh.
+
+Server publik [PeerJS](https://peerjs.com) mempertemukan HP dan komputer. Setelah itu gerakan setir dikirim langsung lewat WebRTC. Beberapa jaringan kantor atau seluler memblokir sambungan langsung. Kalau gagal, pakai Wi-Fi yang sama.
+
+## Bengkel modifikasi
+
+Pilih mobil, lalu tekan **Modifikasi mobil**. Pilihan disimpan untuk setiap mobil di peramban.
+
+| Bagian | Isi |
+| --- | --- |
+| Cat | warna bebas, enam lapisan, tujuh corak termasuk batik kawung dan karbon, kaca film |
+| Velg | tujuh model, ukuran sampai +3 inci, warna velg dan kaliper |
+| Kaki-kaki | tinggi, suspensi, ban, rem, jejak roda, camber |
+| Bodi | bumper, spoiler, rok samping, fender, difuser, kap, aksesori atap, knalpot, nomor plat |
+| Lampu | warna lampu depan dan neon kolong |
+| Interior | warna jok dan trim dasbor |
+| Mesin | tiga tahap mesin, knalpot, rasio gigi, perpindahan gigi, bobot, klakson termasuk telolet |
+
+Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil berjalan. Angka 0–100 dan kecepatan puncak dihitung dari fisika game.
+
+## Susunan berkas
+
+- `index.html`, `style.css`, `js/`: game
+- `js/modif.js` dan `js/bengkel.js`: bengkel modifikasi. Tambah pilihan baru di daftar `MODIF`.
+- `js/sambung.js` dan `js/hp.js`: HP sebagai setir
+- `peta/`, `mobil/`, `pbr/`, `langit/`, `galeri/`: data peta, model, tekstur, langit, gambar
+- `pustaka/`: three.js, PeerJS, qrcode-generator, dan huruf Overpass
+
+## Sumber dan lisensi
+
+- Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.
+- Ketinggian dari [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- Langit HDRI dan tekstur dari [Poly Haven](https://polyhaven.com), CC0.
+- Cuaca dari [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Layanan gratisnya untuk pemakaian nonkomersial.
+- three.js, PeerJS, dan qrcode-generator berlisensi MIT. Huruf Overpass berlisensi SIL OFL. Teks lisensinya ada di `pustaka/`.
+- Nama dan merek mobil di game ini fiktif. Sebagian besar fasad bangunan dan petak parkir adalah perkiraan.

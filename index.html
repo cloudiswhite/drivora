@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Simulator Mengemudi</title>
+<meta name="claude:search" content="Simulator mengemudi 3D di browser dalam bahasa Indonesia. Menyetir di jalan asli Jakarta, Yogyakarta, Bandung, Puncak, dan Ubud dari data OpenStreetMap, dengan tinggi dan nama gedung asli, landmark seperti Monas dan Tugu Jogja, halte TransJakarta dan Trans Jogja, flyover yang bisa dilewati, efek depth of field, langit HDRI, material PBR, foto mobil hasil render Blender Cycles, navigasi, lampu merah, sepeda motor, dan latihan parkir. Pilih delapan mobil fiktif, cuaca, dan kondisi jalan. Panel hijau bergaya rambu jalan. Driving simulator, car game, game parkir.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="Simulator mengemudi 3D di jalan asli Indonesia: Jakarta, Yogyakarta, Bandung, Puncak, dan Ubud. Modifikasi mobil dan jadikan HP sebagai setir.">
+<meta name="theme-color" content="#00563f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="ikon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./pustaka/three.module.min.js"}}</script>
+</head><body>
+<canvas id="view" aria-label="Pemandangan 3D"></canvas>
+<div id="hud" hidden>
+  <div id="info"><div id="limit" aria-label="Batas kecepatan"></div><div><b id="speedtxt">0</b><span id="unit">km/j</span><i id="geartxt">D</i><p id="surf"></p></div></div>
+  <canvas id="map" width="260" height="260" aria-label="Peta rute"></canvas>
+  <canvas id="dash" width="1024" height="416" aria-label="Panel instrumen"></canvas>
+  <div id="tele" hidden><canvas id="telec" width="460" height="520"></canvas></div>
+  <div id="bar">
+    <button id="b-menu" aria-label="Menu dan jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="b-cam" aria-label="Ganti kamera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button id="b-park" aria-label="Cari parkir"><svg viewBox="0 0 24 24"><path d="M8 20V4h5a5 5 0 0 1 0 10H8"/></svg></button>
+    <button id="b-lamp" aria-label="Lampu utama"><svg viewBox="0 0 24 24"><path d="M12 6c5 0 8 3 8 6s-3 6-8 6zM9 7 3 6M9 11H3M9 15l-6 1"/></svg></button>
+    <button id="b-left" aria-label="Sein kiri"><svg viewBox="0 0 24 24"><path d="M11 5 4 12l7 7v-4h9V9h-9z"/></svg></button>
+    <button id="b-right" aria-label="Sein kanan"><svg viewBox="0 0 24 24"><path d="m13 5 7 7-7 7v-4H4V9h9z"/></svg></button>
+    <button id="b-horn" aria-label="Klakson"><svg viewBox="0 0 24 24"><path d="M4 10h5l8-5v14l-8-5H4zM20 9v6"/></svg></button>
+    <button id="b-reset" aria-label="Kembali ke jalan"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 3-5.7M5 4v5h5"/></svg></button>
+  </div>
+  <div id="touch" hidden>
+    <div id="szone"><div id="arrows"><i>◀</i><i>▶</i></div><div id="wheel" role="slider" aria-label="Setir" aria-valuenow="0"><svg viewBox="-100 -100 200 200"><circle r="86" fill="none" stroke="#111315" stroke-width="22"/><circle r="86" fill="none" stroke="#3a3e42" stroke-width="3"/><path d="M-80-8Q0 18 80-8L78 12Q30 26 14 82h-28Q-30 26-78 12Z" fill="#1c1f22"/><circle r="27" fill="#25292d"/><rect x="-6" y="-97" width="12" height="22" rx="2" fill="#ffc917"/></svg></div></div>
+    <div id="gears"><button id="t-up" aria-label="Naik gigi atau maju">+</button><b id="t-gear">D</b><button id="t-dn" aria-label="Turun gigi atau mundur">−</button></div>
+    <button id="t-hb">Rem tangan</button>
+    <div id="pedals"><div class="ped" id="p-clutch" hidden><i></i><span>Kopling</span></div><div class="ped" id="p-brake"><i></i><span>Rem</span></div><div class="ped" id="p-gas"><i></i><span>Gas</span></div></div>
+  </div>
+  <div id="nav" hidden><svg id="navar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V5M5.5 11 12 4.5 18.5 11"/></svg><div><b id="navd"></b><span id="navn"></span></div></div>
+  <div id="rear" hidden><canvas id="rearc" width="480" height="270"></canvas><b id="reart"></b></div>
+  <div id="juru" hidden></div>
+  <div id="msg" role="status"></div>
+  <div id="res" hidden><h2>Parkir selesai</h2><p id="ress"></p><dl id="resd"></dl><div><button id="r-next">Petak lain</button><button id="r-end">Selesai</button></div></div>
+</div>
+<main id="panel">
+  <header><h1>Simulator Mengemudi</h1><p id="load">Menyiapkan jalan…</p></header>
+  <div id="opts">
+    <section id="trip" hidden><h2>Perjalanan ini</h2><dl id="tripd"></dl><ul id="viol"></ul></section>
+    <section><h2>Mobil</h2><div class="snap" id="o-car"></div><div id="spec"></div><div id="o-color" class="dots" role="radiogroup" aria-label="Warna"></div><button id="bkb" type="button">Modifikasi mobil</button><button id="fotob" type="button"><img alt="" width="1600" height="900"><span>Lihat foto render Cycles</span></button></section>
+    <section><h2>Kota Indonesia, peta asli</h2><div class="list" id="o-map"></div></section>
+    <section id="s-place" hidden><h2>Titik mulai</h2><div class="chips" id="o-place" role="radiogroup"></div></section>
+    <section id="s-dest" hidden><h2>Tujuan</h2><div class="chips" id="o-dest" role="radiogroup"></div></section>
+    <section id="s-ptype" hidden><h2>Jenis parkir</h2><div class="chips" id="o-ptype"></div></section>
+    <section id="s-hp"><h2>HP sebagai setir</h2><p id="hps" role="status">Memeriksa sambungan…</p><div id="qr" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path class="qrline" stroke="#000" d="M2 2.5h7m2 0h1m1 0h1m1 0h1m1 0h6m2 0h1m2 0h7m-33 1h1m5 0h1m4 0h7m3 0h1m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m3 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h6m1 0h1m1 0h2m2 0h1m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h2m5 0h1m5 0h3m-24 1h1m1 0h5m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h5m-30 1h1m1 0h2m2 0h1m1 0h2m3 0h1m1 0h1m1 0h3m2 0h1m2 0h2m1 0h2m-29 1h1m2 0h2m3 0h2m3 0h2m1 0h1m6 0h2m1 0h1m1 0h2m-32 1h5m2 0h1m2 0h2m2 0h2m3 0h1m1 0h1m4 0h1m1 0h3m1 0h1m-31 1h1m3 0h3m2 0h1m3 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h1m-32 1h6m3 0h2m3 0h3m3 0h1m2 0h1m5 0h4m-33 1h2m1 0h1m2 0h2m1 0h4m4 0h1m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m-31 1h2m1 0h2m3 0h1m3 0h2m1 0h1m1 0h4m1 0h8m-30 1h2m3 0h7m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m3 0h1m-32 1h3m1 0h1m1 0h4m1 0h1m1 0h7m2 0h1m2 0h2m1 0h2m-31 1h3m1 0h1m1 0h7m2 0h3m2 0h3m3 0h3m1 0h2m-30 1h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h3m2 0h2m1 0h7m1 0h1m-33 1h2m2 0h1m1 0h3m1 0h3m1 0h1m1 0h1m4 0h2m1 0h2m1 0h3m-30 1h3m5 0h2m2 0h2m1 0h1m2 0h1m2 0h1m3 0h2m5 0h1m-33 1h1m1 0h1m1 0h1m1 0h4m2 0h1m2 0h2m1 0h1m2 0h1m5 0h1m2 0h2m-32 1h1m1 0h1m2 0h1m8 0h2m5 0h2m1 0h3m3 0h2m-32 1h1m3 0h1m1 0h1m3 0h3m1 0h2m1 0h1m4 0h1m1 0h6m-22 1h4m1 0h2m3 0h4m2 0h1m3 0h1m1 0h3m-33 1h7m2 0h2m1 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m2 0h1m1 0h3m2 0h6m3 0h3m-31 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h1m2 0h2m1 0h2m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h3m7 0h2m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h4m5 0h2m2 0h1m1 0h1m2 0h2m-28 1h1m5 0h1m3 0h4m2 0h1m3 0h4m1 0h1m2 0h3m-31 1h7m1 0h2m1 0h1m4 0h2m1 0h1m4 0h1m2 0h1m3 0h1"/></svg></div><div class="chips"><button id="hpb" type="button" disabled>Jadikan HP ini setir</button><button id="hpi" type="button" hidden>Izinkan HP itu</button></div></section>
+    <section id="s-steer"><h2>Cara menyetir</h2><div class="chips" id="o-steer"></div></section>
+    <section><h2>Kepekaan setir</h2><div class="chips" id="o-sens"></div></section>
+    <section><h2>Rute latihan</h2><div class="list" id="o-route"></div></section>
+    <section><h2>Waktu</h2><div class="chips" id="o-time"></div></section>
+    <section><h2>Cuaca</h2><div class="chips" id="o-weather"></div><div id="asli" hidden><p></p><button id="cuacab" type="button" hidden>Cari cuaca sekarang</button><span id="cuacas" role="status"></span></div></section>
+    <section><h2>Kondisi jalan</h2><div class="chips" id="o-cond"></div></section>
+    <section><h2>Kerusakan jalan</h2><div class="chips" id="o-rough"></div></section>
+    <section><h2>Transmisi</h2><div class="chips" id="o-trans"></div><p id="transnote"></p></section>
+    <section><h2>Bantuan berkendara</h2><div class="chips multi" id="o-assist"></div></section>
+    <section><h2>Langit</h2><div class="chips" id="o-langit"></div></section>
+    <section><h2>Gaya gambar</h2><div class="chips" id="o-sinema"></div></section>
+    <section><h2>Depth of field (latar kabur)</h2><div class="chips" id="o-dof"></div></section>
+    <section><h2>Tampilan dan suara</h2><div class="chips" id="o-quality"></div><div class="chips multi" id="o-misc"></div></section>
+    <section id="keys"><h2>Tombol keyboard</h2><dl>
+      <div><dt>W S / ↑ ↓</dt><dd>gas, rem</dd></div><div><dt>A D / ← →</dt><dd>setir</dd></div><div><dt>Q E</dt><dd>gigi turun, naik (R–N–D)</dd></div><div><dt>Shift</dt><dd>kopling</dd></div><div><dt>Spasi</dt><dd>rem tangan</dd></div><div><dt>C</dt><dd>kamera</dd></div><div><dt>I</dt><dd>hidupkan, matikan mesin</dd></div><div><dt>L</dt><dd>lampu: mati, dekat, jauh</dd></div><div><dt>Z X</dt><dd>sein kiri, kanan</dd></div><div><dt>H</dt><dd>klakson</dd></div><div><dt>V</dt><dd>wiper</dd></div><div><dt>T</dt><dd>telemetri ban</dd></div><div><dt>G</dt><dd>cari petak parkir</dd></div><div><dt>B</dt><dd>lihat belakang</dd></div><div><dt>R</dt><dd>kembali ke jalan</dd></div><div><dt>Esc / P</dt><dd>menu</dd></div></dl><p>Gamepad juga bisa: stik kiri menyetir, pelatuk kanan gas, pelatuk kiri rem.</p></section>
+    <section id="credit"><p>Model mobil dibuat di Blender. Bayangan halusnya dan foto mobil dirender dengan Cycles. Langit HDRI dan tekstur PBR dari <a href="https://polyhaven.com">Poly Haven</a> (CC0).</p><p>Data peta © kontributor <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), diolah <a href="https://overturemaps.org">Overture Maps</a>, dengan bangunan dari Google Open Buildings dan Microsoft. Ketinggian dari <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Tinggi bangunan dari OpenStreetMap dan <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a>, nama usaha dari Overture Places. Lebar jalan memakai data lajur OpenStreetMap bila ada. Letak halte dan flyover dari OpenStreetMap. Di situs web, cuaca dari <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Beberapa bangunan dicocokkan dengan foto di <a href="https://commons.wikimedia.org">Wikimedia Commons</a>. Sisanya, sebagian besar fasad, dan petak parkir adalah perkiraan.</p></section>
+  </div>
+  <div id="bk"><div id="bkt" role="tablist"></div><div id="bki"></div><dl id="bkn"></dl><div id="bkf"><button id="bks" type="button">Selesai</button><button id="bka" type="button">Acak</button><button id="bkr" type="button">Kembali ke pabrik</button></div></div>
+  <footer><button id="go" disabled>Mulai mengemudi</button><button id="again" hidden>Ulang dari awal</button></footer>
+</main>
+<div id="hpm0" hidden><h1>Setir HP</h1><p>Kunci rotasi layar HP, pegang HP agak tegak seperti setir, lalu mulai. Dua putaran membelokkan roda sampai penuh.</p><button id="hpm1" type="button">Mulai menyetir</button></div>
+<div id="hp" hidden>
+  <div id="hpa"><b id="hpk">–</b><span>km/j</span><i id="hpg"></i><p id="hpt" role="status"></p><button id="hpx" type="button">Keluar</button></div>
+  <div id="hpw" role="slider" aria-label="Setir" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-100 -100 200 200"><circle r="86" fill="none" stroke="#0c0d0f" stroke-width="24"/><circle r="86" fill="none" stroke="#3a3e42" stroke-width="3"/><path d="M-80-8Q0 18 80-8L78 12Q30 26 14 82h-28Q-30 26-78 12Z" fill="#1c1f22"/><circle r="27" fill="#25292d"/><rect x="-6" y="-98" width="12" height="24" rx="2" fill="#ffc917"/></svg></div>
+  <div id="hps2"><b id="hpd">0°</b><div><i id="hpb0"></i></div></div>
+  <div id="hpp"><div class="ped" id="hpkop"><i></i><span>Kopling</span></div><div class="ped" id="hprem"><i></i><span>Rem</span></div><div class="ped" id="hpgas"><i></i><span>Gas</span></div></div>
+  <div id="hpc"><button type="button" data-c="jalan">Jalan / jeda</button><button type="button" data-c="turun">Gigi −</button><button type="button" data-c="naik">Gigi +</button><button type="button" id="hphb">Rem tangan</button><button type="button" data-c="kiri">Sein kiri</button><button type="button" data-c="kanan">Sein kanan</button><button type="button" data-c="lampu">Lampu</button><button type="button" id="hphr">Klakson</button><button type="button" data-c="kamera">Kamera</button><button type="button" data-c="parkir">Parkir</button><button type="button" id="hpm">Gyro</button><button type="button" id="hpl" hidden>Luruskan</button></div>
+</div>
+<script type="module" src="js/main.js"></script>
+<dialog id="foto" aria-label="Foto render Cycles"><img alt=""><p></p><div><button id="fotop" type="button">Mobil lain</button><button id="fotox" type="button">Tutup</button></div></dialog>
+</body></html>
