@@ -1,5 +1,6 @@
 // Perlengkapan sepanjang jalan: badan jalan layang, halte, jalur busway, pintu MRT.
 import * as THREE from 'three';
+import { adaFlora, pagarHidup } from './flora.js';
 import { Builder, tex } from './world.js';
 import { merge, box, cyl } from './carmesh.js';
 const C=c=>new THREE.Color(c), hyp=Math.hypot, lerp=(a,b,t)=>a+(b-a)*t;
@@ -46,7 +47,7 @@ function brt(W,h,out,nm){ const R=W.R,x=h[1]/10,z=h[2]/10,L=h[4]/10,D=h[5]/10,a=
 export function perabot(W,clear){ const R=W.R,th=R.theme,bol=[],bku=[],pot=[],bola=[]; for(const e of R.E){ if(!e.polos||e.walk<2.4||e.len<20) continue; const mal=th==='yogya'&&e.walk>=5,jkt=th==='jakarta'&&e.walk>=4.5; for(const sd of e.ow&&jkt?[-1]:[-1,1]){ for(let s=5;s<e.len-5;s+=jkt||mal?3.2:4.6){ const P=R.pt(e,s,{}),d=sd*(e.hw+.45),X=P.x-P.tz*d,Z=P.z+P.tx*d; if(!clear(X,Z,.2)) continue; (th==='bandung'&&/Asia/.test(e.name)||mal?bola:bol).push([X,P.y+.14,Z,0,1]); R.addObst(X,Z,.14); }
       if(e.walk>=3) for(let s=11;s<e.len-8;s+=mal?15:24){ const P=R.pt(e,s,{}),d=sd*(e.hw+Math.min(e.walk-.8,2.3)),X=P.x-P.tz*d,Z=P.z+P.tx*d; if(!clear(X,Z,.8)) continue; const a=Math.atan2(-P.tx,-P.tz)+(sd>0?Math.PI:0); bku.push([X,P.y+.14,Z,a,1]); R.addObst(X,Z,.6); if(jkt||mal){ const X2=X+P.tx*3.4,Z2=Z+P.tz*3.4; if(clear(X2,Z2,.8)){ pot.push([X2,P.y+.14,Z2,a,1]); R.addObst(X2,Z2,.7); } } } } }
   const vc=W.m.vc,far=W.far*.35; if(bol.length) W.dynInst(merge([[cyl(.07,.08,.8,8).translate(0,.4,0),'#4a4f54'],[cyl(.075,.075,.07,8).translate(0,.68,0),'#d9d9d4']]),vc,bol,{far}); if(bola.length) W.dynInst(merge([[new THREE.SphereGeometry(.27,12,9).translate(0,.36,0),'#8f8d86'],[cyl(.2,.24,.14,10).translate(0,.07,0),'#6f6d67']]),vc,bola,{far});
-  const by=th==='yogya'?'#6b4a2e':'#8a6a48',bf='#23382e'; if(bku.length) W.dynInst(merge([[box(.5,.06,1.7).translate(0,.46,0),by],[box(.06,.42,1.7).translate(-.26,.72,0),by],...[-.7,.7].map(z=>[box(.5,.44,.07).translate(0,.22,z),bf])]),vc,bku,{cast:1,far}); if(pot.length) W.dynInst(merge([[box(1.1,.55,2.2).translate(0,.27,0),'#9c9a93'],[new THREE.IcosahedronGeometry(.75,1).scale(.75,.6,1.4).translate(0,.75,0),'#3f6b2c']]),vc,pot,{cast:1,far});
+  const by=th==='yogya'?'#6b4a2e':'#8a6a48',bf='#23382e'; if(bku.length) W.dynInst(merge([[box(.5,.06,1.7).translate(0,.46,0),by],[box(.06,.42,1.7).translate(-.26,.72,0),by],...[-.7,.7].map(z=>[box(.5,.44,.07).translate(0,.22,z),bf])]),vc,bku,{cast:1,far}); if(pot.length) W.dynInst(merge([[box(1.1,.55,2.2).translate(0,.27,0),'#9c9a93'],...(adaFlora()?[]:[[new THREE.IcosahedronGeometry(.75,1).scale(.75,.6,1.4).translate(0,.75,0),'#3f6b2c']])]),vc,pot,{cast:1,far}); if(pot.length&&adaFlora()) pagarHidup(W,pot.map(p=>[p[0],p[1]+.45,p[2],p[3]+Math.PI/2,.9]),far);
   W.plang?.done(); W.prb=[bol.length,bola.length,bku.length,pot.length]; }
 
 // pintu masuk MRT bawah tanah di Thamrin dan Sudirman

@@ -100,6 +100,9 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - `js/detail.js`: detail gedung, rambu, penunjuk arah, dan perabot jalan
 - `js/sambung.js` dan `js/hp.js`: HP sebagai setir
 - `peta/`, `mobil/`, `pbr/`, `langit/`, `galeri/`: data peta, model, tekstur, langit, gambar
+- `peta/<kota>_r.json`: bangunan tambahan di tepi jalan, dimuat pada kualitas sedang dan tinggi saja
+- `flora/`, `fasad/`: pohon, rumput, teh, dan fasad dari pindaian foto
+- `js/flora.js` (tumbuhan, kebun teh, hutan), `js/tanah.js` (tanah, sawah, air, jembatan), `js/kota.js` (pipa, papan nama, genangan)
 - `pustaka/`: three.js, PeerJS, qrcode-generator, dan huruf Overpass
 
 ## Sumber dan lisensi
@@ -107,6 +110,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.
 - Ketinggian dari [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
 - Langit HDRI dan tekstur dari [Poly Haven](https://polyhaven.com), CC0.
+- Pohon, rumput, daun teh, noda, dan fasad dari [Poly Haven](https://polyhaven.com) dan [ambientCG](https://ambientcg.com), CC0.
 - Cuaca dari [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Layanan gratisnya untuk pemakaian nonkomersial.
 - three.js, PeerJS, dan qrcode-generator berlisensi MIT. Huruf Overpass berlisensi SIL OFL. Teks lisensinya ada di `pustaka/`.
 - Sebagian besar fasad bangunan dan petak parkir adalah perkiraan.
