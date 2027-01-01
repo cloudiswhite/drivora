@@ -5,6 +5,7 @@ import { Vehicle, SURF, CONDS } from './physics.js';
 import { Route, ROUTES } from './route.js';
 import { World, TIMES, WEATHER, LEGA } from './world.js';
 import { buildCar } from './carmesh.js';
+import { atapDekat } from './layanan3d.js';
 import { muatLalu, muatSedang, muatHero } from './mobil3d.js';
 import { Particles, Skids, Traffic } from './fx.js';
 import { Sound } from './audio.js';
@@ -196,7 +197,7 @@ let last=0,frame=0,fa=16,ft=0; function loop(t){ requestAnimationFrame(loop); co
   else if(frame%2===0&&!touch||frame%2===0){ traf.update(dt*2,{s:R.locate(V.p[0],V.p[2])?.s||0,d:R.lanes[0],v:0},V); }
   drawCar(dt); camera(dt); W.diam=paused; { const e=cam.matrixWorld.elements,q=W.pandang||(W.pandang={}); q.x=-e[8]; q.z=-e[10]; } W.update(dt,cam.position,car.group.position,paused?[0,0,0]:V.v,rnd.getPixelRatio()); parts.u.h.value=innerHeight*rnd.getPixelRatio()/2/Math.tan(cam.fov*Math.PI/360);
   if(!paused){ hud(frame); if(cfg.cam===0) car.cabin.spion.render(rnd,W,car,cam,frame,cfg.quality); }
-  cam.updateMatrixWorld(); bsm.label(cam,paused); bunyi(dt); if(!paused&&frame%2===0) rearView(); if(st.free){ cam.position.set(...st.free[0]); cam.lookAt(...st.free[1]); W.plang?.update(cam.position.x,cam.position.z,1); } W.cull(cam); fokus.render(W.scene,cam,{lv:cfg.quality,W,dof:st.free&&!st.dof?0:+cfg.dof,jarak:cam.position.distanceTo(car.group.position),mode:paused?'diam':cfg.cam===0||cfg.cam===3?'kokpit':cfg.cam===4?'sinema':'jalan',diam:paused,v:Math.abs(V.speed),dt,sinema:+cfg.sinema,y:car.group.position.y,mobil:kotak(),lain:sorot()}); if(!paused) rearDraw(); }
+  if(frame%15===0||!W.atap){ W.atap=atapDekat(R,cam.position.x,cam.position.z); if(W.pu){ W.atap.forEach((q,i)=>{ W.pu.AT.value[i].copy(q[0]); W.pu.AB.value[i].copy(q[1]); }); W.pu.dk.value=bu.kolong?8:0; } } cam.updateMatrixWorld(); bsm.label(cam,paused); bunyi(dt); if(!paused&&frame%2===0) rearView(); if(st.free){ cam.position.set(...st.free[0]); cam.lookAt(...st.free[1]); W.plang?.update(cam.position.x,cam.position.z,1); } W.cull(cam); fokus.render(W.scene,cam,{lv:cfg.quality,W,dof:st.free&&!st.dof?0:+cfg.dof,jarak:cam.position.distanceTo(car.group.position),mode:paused?'diam':cfg.cam===0||cfg.cam===3?'kokpit':cfg.cam===4?'sinema':'jalan',diam:paused,v:Math.abs(V.speed),dt,sinema:+cfg.sinema,y:car.group.position.y,mobil:kotak(),lain:sorot(),atap:W.atap}); if(!paused) rearDraw(); }
 
 // kotak mobil pemain untuk three point lighting, dan lampu depan mobil di sekitar sebagai cahaya nyata
 const kb={inv:new THREE.Matrix4(),dim:new THREE.Vector3(),p:null}; function kotak(){ const g=car.group,c=V.c; g.updateMatrixWorld(); kb.inv.copy(g.matrixWorld).invert(); kb.inv.elements[13]-=c.H/2+.10; kb.dim.set(c.W/2+.16,c.H/2-.02,c.L/2+.10); kb.p=g.position; return kb; }

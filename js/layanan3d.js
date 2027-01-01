@@ -23,6 +23,8 @@ const atlas=k=>tex(1024,1024,g=>{ const M=MEREK[k],[a,b,c]=M.warna,tr=k==='s'?'#
 },false);
 export const WARNA_BBM=n=>/Pertalite/.test(n)?'#12a04b':/Turbo|Nitro/.test(n)?'#d8232a':/^Pertamax$/.test(n)?'#1a5fb0':/Biosolar/.test(n)?'#8a9094':/Dexlite/.test(n)?'#0e8f7a':/Dex|Diesel|Primus/.test(n)?'#3c4248':/95|Ultimate|V-Power/.test(n)?'#e0471c':'#1a5fb0';
 
+// atap terdekat (kanopi SPBU, bengkel, tambal ban): hujan dan genangan tidak masuk ke bawahnya. [x,z,arah][setengah lebar,setengah dalam,tinggi,ada]
+export function atapDekat(R,x,z){ const L=(R.sv||[]).map(s=>[Math.hypot(s.x-x,s.z-z),s]).filter(q=>q[0]<110).sort((a,b)=>a[0]-b[0]).slice(0,3); return [0,1,2].map(i=>{ const s=L[i]?.[1],A=new THREE.Vector4(),B=new THREE.Vector4(); if(!s) return [A,B]; const [hu,v0,v1,t,u=0]=s.t==='f'?[s.kw/2+.1,s.cv-s.kd/2-.1,s.cv+s.kd/2+.1,5.85]:s.t==='b'?[s.W/2+.25,s.D-s.bd-1.25,s.D,4.4]:[s.W*.47,s.D-3.7,s.D,2.6]; const v=(v0+v1)/2,[a,b]=dunia(s,u,v); A.set(a,b,s.ux,s.uz); B.set(hu,(v1-v0)/2,lantai(s,u,v)+t,1); return [A,B]; }); }
 export function* layanan(W){ const R=W.R,K=W.kotak,S=(R.sv||[]).filter(s=>s.x>=K[0]&&s.x<K[1]&&s.z>=K[2]&&s.z<K[3]); if(!S.length) return; const r=rng(W.zid*7+5),far=W.far,vc=W.m.vc,G=[],P=new Builder(),L=new Builder(),A={},nyala=[],lampu=[],org=[],pgr=[],SG=W.plang;
   const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),sat=new THREE.Vector3(1,1,1);
   for(const s of S){ const w=s.W/2,D=s.D,h=(u,v)=>lantai(s,u,v),T=(g,u,y,v,c,a=0,y0)=>{ const [x,z]=dunia(s,u,v); g.applyMatrix4(M4.compose(new THREE.Vector3(x,(y0??h(u,v))+y,z),Q.setFromAxisAngle(Y,s.yaw+a),sat)); G.push([g,c]); return g; };
@@ -33,7 +35,7 @@ export function* layanan(W){ const R=W.R,K=W.kotak,S=(R.sv||[]).filter(s=>s.x>=K
     const orangDi=(u,v,a)=>{ const [x,z]=dunia(s,u,v); org.push([x,h(u,v),z,s.yaw+a]); };
     const panel=(b,u,y,v,a,lw,lh,uv)=>{ /* muka bergambar; a=0 menghadap ke arah v menurun (jalan) */ const c=Math.cos(a),n=Math.sin(a),p=(d,e)=>V(b,u+d*c,v+d*n,y+e,d>0?uv[0]:uv[2],e>0?uv[3]:uv[1]); b.quad(p(lw/2,-lh/2),p(-lw/2,-lh/2),p(-lw/2,lh/2),p(lw/2,lh/2)); };
     const papan=(t,u,y,v,lw,lh,k=0)=>{ const [x,z]=dunia(s,u,v); SG?.add(t,x,h(u,v)+y,z,s.ux,s.uz,lw,lh,k); };
-    const jam=(u,v,y)=>{ const [x,z]=dunia(s,u,v); lampu.push([x,h(u,v)+y,z]); };
+    const jam=(u,v,y,luar=0)=>{ const [x,z]=dunia(s,u,v); lampu.push(Object.assign([x,h(u,v)+y,z],luar?{}:{i:58,r:13,c:[1,.93,.82],t:1.4})); };
     if(s.t==='f'){ const B=MEREK[s.br],[wa,wb,wc]=B.warna,N=A[s.br]||(A[s.br]=new Builder()),cv=s.cv,kw=s.kw,kd=s.kd,y0=h(0,cv),tg=5.3,FX=[.375,.875,1,1];
       // kanopi
       T(box(kw,.5,kd),0,tg+.55,cv,'#e6e8e9',0,y0); T(box(kw-.3,.06,kd-.3),0,tg+.27,cv,'#f6f7f7',0,y0); for(const d of[-1,1]){ T(box(kw+.12,1,.14),0,tg+.62,cv+d*kd/2,wa,0,y0); T(box(kw+.18,.2,.2),0,tg+.2,cv+d*kd/2,wb,0,y0); T(box(kw+.16,.08,.18),0,tg+.36,cv+d*kd/2,wc,0,y0); T(box(.14,1,kd+.12),d*kw/2,tg+.62,cv,wa,0,y0); T(box(.2,.2,kd+.18),d*kw/2,tg+.2,cv,wb,0,y0); } 
@@ -47,7 +49,7 @@ export function* layanan(W){ const R=W.R,K=W.kotak,S=(R.sv||[]).filter(s=>s.x>=K
       // toko, kantor, dan musala kecil
       { const t=s.toko,gy=h(t.u,t.v); T(box(t.w,3.5,t.d),t.u,1.7,t.v,'#eceae3',0,gy); T(box(t.w+.5,.22,t.d+1.5),t.u,3.5,t.v-.5,'#8f9497',0,gy); T(box(t.w+.5,.62,.12),t.u,3.55,t.v-t.d/2-1.25,wb,0,gy); T(box(t.w*.62,2.3,.1),t.u-t.w*.15,1.3,t.v-t.d/2-.02,'#2c3d47',0,gy); for(let i=0;i<5;i++) T(box(.06,2.3,.14),t.u-t.w*.46+i*t.w*.155,1.3,t.v-t.d/2-.04,'#dcdfe0',0,gy); T(box(1,2.1,.1),t.u+t.w*.34,1.15,t.v-t.d/2-.02,'#6d5a45',0,gy); papan('MINIMARKET',t.u-t.w*.15,3.55,t.v-t.d/2-1.33,Math.min(4,t.w*.45),.42); papan('TOILET  MUSALA',t.u+t.w*.3,3.55,t.v-t.d/2-1.33,Math.min(2.8,t.w*.34),.36); const [x,z]=dunia(s,t.u,t.v-t.d/2-.7); nyala.push([x,gy+3.36,z,s.yaw+PI/2,1]); }
       // papan harga tegak di tepi jalan
-      { const u=w-1.3,v=1.3,y=h(u,v); T(box(.55,7.4,1.9),u,3.5,v,wa); T(box(.62,.35,2),u,7.3,v,wb); T(box(1.1,.3,2.5),u,.12,v,'#a9a8a3'); for(const d of[-1,1]) panel(N,u+d*.29,y+4.25,v,d*PI/2,1.84,5.9,[0,0,.375,1]); jam(u-1,v,6.5); }
+      { const u=w-1.3,v=1.3,y=h(u,v); T(box(.55,7.4,1.9),u,3.5,v,wa); T(box(.62,.35,2),u,7.3,v,wb); T(box(1.1,.3,2.5),u,.12,v,'#a9a8a3'); for(const d of[-1,1]) panel(N,u+d*.29,y+4.25,v,d*PI/2,1.84,5.9,[0,0,.375,1]); jam(u-1,v,6.5,1); }
       if(s.nm&&s.nm.length>7) papan(s.nm,0,tg-.28,cv-kd/2-.1,Math.min(5.4,kw*.45),.34);
       // pulau tanaman di tepi jalan, pagar belakang
       if(s.W>=20){ const l=s.W*.28; T(box(l,.3,1.1),0,.1,1.05,'#b5b3ab'); if(adaFlora()){ for(let i=0;i<Math.floor(l/2);i++){ const u=(i-(Math.floor(l/2)-1)/2)*2,[x,z]=dunia(s,u,1.05); pgr.push([x,h(u,1.05)+.2,z,s.yaw,.82]); } } else for(let i=0;i<l/.55-1;i++) T(new THREE.IcosahedronGeometry(.34,1).scale(1,.8+r()*.3,.95),-l/2+.5+i*.55,.48,1.05+(r()-.5)*.16,['#3f6b2c','#4c7a33','#37602a'][i%3]); }

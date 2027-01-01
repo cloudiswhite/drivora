@@ -1,6 +1,6 @@
 // Bodi mobil dibentuk dari penampang (loft) menurut profil tiap kelas, bukan dari berkas model.
 import * as THREE from 'three';
-import { KacaDepan, Spion, tanpaWiper } from './kaca.js';
+import { KacaDepan, Spion, tanpaWiper, tanpaSpion } from './kaca.js';
 import { dasbor, setir, kacaDepan, bahanKabin, papan, warna } from './kabin.js';
 import { lalu, hero, muatHero, gabung, aoMat } from './mobil3d.js';
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -78,7 +78,7 @@ let RIMTEX; function buildBaru(c,q,color,interior){ const D0=lalu(c.id),g=new TH
   if(!q) for(const k in M) M[k].userData.lalin=1; M.skin=[]; M.tint=v=>M.paint.color.set(v); const K0=loft(c,-1),body=new THREE.Group(); g.add(body); const out={group:g,M,spec:c,K:K0,baru:1,body};
   out.wheels=[0,1,2,3].map(i=>{ const a=new THREE.Group(),b=new THREE.Group(),x=i%2?1:-1,f=new THREE.Group(); a.add(b); a.position.set(x*(hw-c.tw*.52-.015),c.R,i<2?D0.zf:D0.zr); f.rotation.y=x<0?Math.PI:0; b.add(f); g.add(a); return {steer:a,spin:b,f,x:a.position.x,z:a.position.z}; });
   const add=(o,geo,m,sh=true)=>{ const x=new THREE.Mesh(geo,m); x.castShadow=sh; x.receiveShadow=true; o.add(x); return x; };
-  const isi=D=>{ body.clear(); for(const w of out.wheels){ w.f.clear(); w.rem&&w.steer.remove(w.rem); } for(const k in D.b){ const m=add(body,k==='matte'&&interior&&D!==D0?tanpaWiper(c.id,D.b[k]):D.b[k],M[k],!/glass|lens|sig|rev|dalam/.test(k)); m.name=k; if(k==='lens'||k==='lensR'&&q) m.renderOrder=2; if(k==='dalam') out.dalam=m; }
+  const isi=D=>{ body.clear(); for(const w of out.wheels){ w.f.clear(); w.rem&&w.steer.remove(w.rem); } for(const k in D.b){ const m=add(body,interior&&D!==D0&&k==='matte'?tanpaWiper(c.id,D.b[k]):interior&&D!==D0&&k==='gloss'?tanpaSpion(c,D.b[k]):D.b[k],M[k],!/glass|lens|sig|rev|dalam/.test(k)); m.name=k; if(k==='lens'||k==='lensR'&&q) m.renderOrder=2; if(k==='dalam') out.dalam=m; }
     for(const w of out.wheels) for(const k in D.w){ if(k==='cal'){ const r=w.rem=new THREE.Group(); r.rotation.y=w.f.rotation.y; add(r,D.w[k],M.cal,false); w.steer.add(r); } else add(w.f,D.w[k],M[k],k==='tyre'||k==='rim').name=k; }
     if(q) for(const [i,p] of D.plate.entries()){ const m=add(body,new THREE.PlaneGeometry(.43,.135),M.plate||(M.plate=S({map:plate(),roughness:.4})),false); m.position.set(...p); m.rotation.y=i?0:Math.PI; } out.pasca?.(); };
   if(q&&hero(c.id)) isi(hero(c.id)); else { isi(D0); if(q) out.muat=muatHero(c.id).then(D=>{ isi(D); return true; }).catch(e=>{ console.warn('model mobil',e); return false; }); }
