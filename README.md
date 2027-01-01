@@ -35,6 +35,15 @@ Tidak ada server permainan. Pemain pertama di sebuah peta menjadi tuan rumah dan
 
 `js/rusak.js` mengubah energi benturan yang hilang menjadi kedalaman penyok dengan rumus Campbell (dasar program rekonstruksi kecelakaan CRASH3). Bagian yang penyok adalah bagian yang kena, dan akibatnya ikut ke cara mobil berjalan: lampu dan kaca pecah, radiator bocor lalu mesin panas, tenaga turun, roda bengkok sehingga setir menarik ke satu sisi. Kekakuan bagian depan memakai nilai rata-rata hasil uji tabrak; samping, belakang, dan atap adalah perkiraan. Pilihan **Kerusakan** di menu: Nyata, Tampilan saja, atau Mati. Tombol **Perbaiki mobil** muncul di menu bila mobil rusak.
 
+## Bensin, SPBU, bengkel, dan angin ban
+
+- `js/layanan-data.js`: letak 83 SPBU, 108 bengkel, dan 42 tambal ban dari OpenStreetMap dan Overture Maps, digeser ke tepi jalan terdekat. Dibuat dengan `peta-skrip/layanan.py`, `layanan.mjs`, dan `layanan-gabung.py`.
+- `js/layanan.js`: harga BBM per 1 Januari 2027, tangki dan tekanan ban tiap mobil, denah tempat. Ubah harga di `MEREK`.
+- `js/layanan3d.js`: bentuk SPBU, bengkel, dan kios tambal ban.
+- `js/servis.js`: pemakaian bensin, kebocoran ban, pencarian tempat terdekat, pengisian, perbaikan, dan derek.
+
+Tombol F mencari SPBU, K mencari bengkel, N mencari tempat isi angin, dan angka 1 sampai 9 memilih tombol di panel. Pemakaian bensin bawaan 10 kali lebih cepat daripada aslinya dan bisa diubah di menu. Biaya perbaikan, isi angin, tambal ban, susunan pompa, dan letak pengisi daya adalah perkiraan.
+
 ## HP sebagai setir
 
 1. Buka game di komputer lewat alamat `https`. Alamat `localhost` tidak bisa dibuka dari HP, dan gyro hanya berjalan di `https`.
