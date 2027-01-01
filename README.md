@@ -22,7 +22,7 @@ Lalu buka `http://localhost:8000`.
 
 ## Main bersama dan obrolan
 
-Buka menu, bagian **Main bersama**, lalu isi nama Anda.
+Buka menu, tab **Mode**: pilih **Umum**, **Kamar privat**, atau **Sendiri**, lalu isi nama Anda.
 
 - **Umum** (bawaan): tiap peta punya satu ruang, dan semua pemain di peta itu berkumpul di sana.
 - **Kamar privat**: tekan "Salin tautan undangan" dan kirim ke teman. Hanya yang punya kodenya yang bisa masuk.
@@ -47,7 +47,7 @@ Tombol F mencari SPBU, K mencari bengkel, N mencari tempat isi angin, dan angka 
 ## HP sebagai setir
 
 1. Buka game di komputer lewat alamat `https`. Alamat `localhost` tidak bisa dibuka dari HP, dan gyro hanya berjalan di `https`.
-2. Di menu, tekan **Hubungkan HP**, lalu pindai kode QR dengan kamera HP.
+2. Di menu, buka **Setelan**, bagian **Kendali**, tekan **Hubungkan HP**, lalu pindai kode QR dengan kamera HP.
 3. Di HP, tekan **Mulai menyetir** dan izinkan sensor gerak. Dua putaran membelokkan roda sampai penuh.
 
 Server publik [PeerJS](https://peerjs.com) mempertemukan HP dan komputer. Setelah itu gerakan setir dikirim langsung lewat WebRTC. Beberapa jaringan kantor atau seluler memblokir sambungan langsung. Kalau gagal, pakai Wi-Fi yang sama.
@@ -122,6 +122,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 ## Susunan berkas
 
 - `index.html`, `style.css`, `js/`: game
+- `js/menu.js`: tab menu awal (Mobil, Peta, Mode, Setelan, dan Laporan saat jeda). Foto kartu peta ada di `galeri/peta/`.
 - `js/modif.js` dan `js/bengkel.js`: bengkel modifikasi. Tambah pilihan baru di daftar `MODIF`.
 - `js/audio.js`, `js/bunyi-mesin.js`, `js/suasana.js`: suara mobil, perender mesin, dan suasana
 - `suara/`: rekaman suasana (MP3), diolah ulang dari kumpulan suara Blanket
