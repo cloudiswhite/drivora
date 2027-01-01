@@ -19,7 +19,7 @@ export class Vehicle {
     this.gear=1; this.target=1; this.shiftT=0; this.shiftHold=0; this.clutch=1; this.mode='auto'; this.sel='D';
     this.thr=0; this.brk=0; this.hb=0; this.steer=0; this.clutchIn=0; this.tcs=1; this.tcCut=1;
     this.assist={abs:true,tcs:true,esc:true}; this.lamp={abs:0,tcs:0,esc:0}; this.stalled=false;
-    this.acc=[0,0,0]; this.fuel=0; this.dist=0; this.hits=[]; this.bentur=[]; this.rs=null; this.acum=0; this.rate=0; this.Tout=0; this.starter=0; this.rot();
+    this.acc=[0,0,0]; this.fuel=0; this.dist=0; this.hits=[]; this.bentur=[]; this.rs=null; this.ban=null; this.kering=false; this.daya=1; this.acum=0; this.rate=0; this.Tout=0; this.starter=0; this.rot();
   }
   rot(){ const [x,y,z,w]=this.q; // kolom matriks: kanan, atas, belakang
     this.X=[1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w)]; this.Y=[2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w)]; this.Z=[2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y)]; }
@@ -50,7 +50,7 @@ export class Vehicle {
     // energi yang habis untuk meremukkan logam; saat bertemu kendaraan lain dibagi dua
     const E=this.Eh=.5*j*-vn*(1-e)*(om===Infinity?1:.5); if(E>150&&-vn>.8) this.bentur.push({E,vn:-vn,w:this.lb||0,p:[r[0]*this.X[0]+r[1]*this.X[1]+r[2]*this.X[2],r[0]*this.Y[0]+r[1]*this.Y[1]+r[2]*this.Y[2]+this.c.hcg,r[0]*this.Z[0]+r[1]*this.Z[1]+r[2]*this.Z[2]-(this.b-this.a)/2],n:[this.X,this.Y,this.Z].map(A=>A[0]*n[0]+A[1]*n[1]+A[2]*n[2])}); this.lb=0;
     if(-vn>.35) this.hits.push(-vn); return j; }
-  start(){ if(this.rs?.mati) return; if(!this.on){ this.starter=.9; } }
+  start(){ if(this.rs?.mati||this.kering) return; if(!this.on){ this.starter=.9; } }
   stop(){ this.on=false; this.stalled=false; }
   shift(d){ // +1 / -1 oleh pengemudi
     if(this.mode==='auto'){ const o=['R','N','D'], i=clamp(o.indexOf(this.sel)+d,0,2); if(o[i]!==this.sel){ if(Math.abs(this.speed)>2.5&&(o[i]==='R'||(o[i]==='D'&&this.speed<0))) return 'Berhenti dulu'; this.sel=o[i]; this.request(o[i]==='D'?1:o[i]==='R'?-1:0); } return; }
@@ -95,7 +95,7 @@ export class Vehicle {
     // rem anti-kunci
     for(const w of W){ const lim=w.g.surf?w.g.surf.kpk*1.15:.12, k=-w.kap*Math.sign(this.speed||1);
       if(this.assist.abs&&v>1.8&&k>lim&&this.brk>.05){ w.abs=Math.max(.08,w.abs-D*14); this.lamp.abs=.25; } else w.abs=Math.min(1,w.abs+D*5); }
-    this.rate=this.on&&!c.ev?Math.max(c.disp*.16*rpm/800*.5,(this.Tout>0?this.Tout:0)*this.we*(c.diesel?.000000061:.000000078)*3600+c.disp*.25*rpm/c.idle*.8*(this.thr<.02&&rpm>c.idle*1.6?0:1)):Math.max(-60,this.Tout*this.we/1000*1.1); // L/jam atau kW
+    this.rate=this.on&&!c.ev?Math.max(c.disp*.16*rpm/800*.5,(this.Tout>0?this.Tout:0)*this.we*(c.diesel?.000000061:.000000078)*3600+c.disp*.25*rpm/c.idle*.8*(this.thr<.02&&rpm>c.idle*1.6?0:1)):c.ev?Math.max(-60,this.Tout*this.we/1000*1.1):0; // L/jam atau kW
     this.fuel+=this.rate*D/3600; }
   sub(h){
     const c=this.c, W=this.wheels, {X,Y,Z,p,v}=this, m=c.mass; let F=[0,-m*G,0], T=[0,0,0];
@@ -104,9 +104,9 @@ export class Vehicle {
     const L=c.wb, d0=this.steer*c.steerMax, tn=Math.tan(d0);
     for(let i=0;i<4;i++){ const w=W[i]; w.steer=(w.f?Math.atan(tn/(1-tn*w.x/L*.6)):0)+(this.rs?this.rs.toe[i]:0);
       const hx=p[0]+X[0]*w.x+Z[0]*w.z, hy=p[1]+X[1]*w.x+Z[1]*w.z, hz=p[2]+X[2]*w.x+Z[2]*w.z, n=w.g.n;
-      const den=Y[0]*n[0]+Y[1]*n[1]+Y[2]*n[2]; w.hx=hx; w.hz=hz; w.hy=hy;
+      const den=Y[0]*n[0]+Y[1]*n[1]+Y[2]*n[2],bn=this.ban&&this.ban[i]; w.hx=hx; w.hz=hz; w.hy=hy;
       if(w.gx===undefined||w.g.x!==w.gx){ w.gx=w.g.x; }
-      const dist=(hx-w.g.x)*n[0]+(hy-w.g.h)*n[1]+(hz-w.g.z)*n[2]; let t=den>.25?dist/den:9; w.comp=c.hcg-t; const mxd=Math.min(.14,w.xs*1.1); w.air=t>c.hcg+mxd; w.t=w.air?c.hcg+mxd:t; }
+      const dist=(hx-w.g.x)*n[0]+(hy-w.g.h)*n[1]+(hz-w.g.z)*n[2]+(bn?bn.s:0); let t=den>.25?dist/den:9; w.comp=c.hcg-t; const mxd=Math.min(.14,w.xs*1.1); w.air=t>c.hcg+mxd; w.t=w.air?c.hcg+mxd:t; }
     for(let i=0;i<4;i++){ const w=W[i], o=W[i^1]; if(w.air){ w.Fz=0; w.Fx=w.Fy=0; w.kap=w.alp=w.s=0; w.ux=w.uy=0; continue; }
       const n=w.g.n, r=[X[0]*w.x-Y[0]*w.t+Z[0]*w.z, X[1]*w.x-Y[1]*w.t+Z[1]*w.z, X[2]*w.x-Y[2]*w.t+Z[2]*w.z], vc=this.velAt(...r), vn=vc[0]*n[0]+vc[1]*n[1]+vc[2]*n[2];
       let f=w.k*Math.max(0,w.xs+w.comp)-w.cd*vn*(vn<0?.8:1.5); const bs=c.mass>4000?.10:.085; if(w.comp>bs) f+=w.k*7*(w.comp-bs)-w.cd*2*Math.min(vn,0);
@@ -114,17 +114,17 @@ export class Vehicle {
       // ban
       const sd=Math.sin(w.steer), cd=Math.cos(w.steer); let a=[X[0]*sd-Z[0]*cd,X[1]*sd-Z[1]*cd,X[2]*sd-Z[2]*cd]; const an=a[0]*n[0]+a[1]*n[1]+a[2]*n[2]; a=[a[0]-n[0]*an,a[1]-n[1]*an,a[2]-n[2]*an]; const al=1/Math.hypot(...a); a=[a[0]*al,a[1]*al,a[2]*al];
       const b=[a[1]*n[2]-a[2]*n[1],a[2]*n[0]-a[0]*n[2],a[0]*n[1]-a[1]*n[0]]; // kanan
-      const Vx=vc[0]*a[0]+vc[1]*a[1]+vc[2]*a[2], Vy=vc[0]*b[0]+vc[1]*b[1]+vc[2]*b[2], S=w.g.surf, av=Math.abs(Vx), sx=.2, sy=.5, Vs=w.om*c.R-Vx;
+      const Vx=vc[0]*a[0]+vc[1]*a[1]+vc[2]*a[2], Vy=vc[0]*b[0]+vc[1]*b[1]+vc[2]*b[2], bn=this.ban&&this.ban[i], apk=bn?w.g.surf.apk*bn.a:w.g.surf.apk, S=w.g.surf, av=Math.abs(Vx), sx=.2, sy=.5, Vs=w.om*c.R-Vx;
       w.ux=(w.ux+h*Vs)/(1+h*av/sx); w.uy=(w.uy-h*Vy)/(1+h*av/sy);
-      const kl=Math.max(S.kpk*1.4,Math.abs(Vs)/Math.max(av,.3)), all=Math.max(S.apk*1.4,Math.abs(Vy)/Math.max(av,.3)); w.ux=clamp(w.ux,-kl*sx,kl*sx); w.uy=clamp(w.uy,-all*sy,all*sy);
-      const lo=Math.max(0,1-av/4); w.kap=w.ux/sx; w.alp=w.uy/sy; const kx=(w.ux+lo*.02*Vs)/sx/S.kpk, ky=(w.uy-lo*.05*Vy)/sy/S.apk, s=Math.hypot(kx,ky)+1e-6;
-      let mu=S.mu*c.mu*(S.loose?c.loose:S.wet?c.wet:1)*(1-.12*(f/w.Fz0-1)); if(this.rs) mu*=this.rs.cengkeram[i]; if(mu<.05)mu=.05;
+      const kl=Math.max(S.kpk*1.4,Math.abs(Vs)/Math.max(av,.3)), all=Math.max(apk*1.4,Math.abs(Vy)/Math.max(av,.3)); w.ux=clamp(w.ux,-kl*sx,kl*sx); w.uy=clamp(w.uy,-all*sy,all*sy);
+      const lo=Math.max(0,1-av/4); w.kap=w.ux/sx; w.alp=w.uy/sy; const kx=(w.ux+lo*.02*Vs)/sx/S.kpk, ky=(w.uy-lo*.05*Vy)/sy/apk, s=Math.hypot(kx,ky)+1e-6;
+      let mu=S.mu*c.mu*(S.loose?c.loose:S.wet?c.wet:1)*(1-.12*(f/w.Fz0-1)); if(this.rs) mu*=this.rs.cengkeram[i]; if(bn) mu*=bn.k; if(mu<.05)mu=.05;
       if(w.g.depth>0){ const Vp=(23-w.g.depth*900)*(c.mass>4000?1.25:1)*Math.sqrt(.2/c.tw); mu*=1-.88*clamp((av-Vp*.75)/(Vp*.45),0,1); } // selip air
       const F0=mu*f*Math.sin(S.C*Math.atan(S.B*s)); w.s=s; w.mu=mu; w.vs=Math.hypot(Vs,Vy); w.Fx=F0*kx/s; w.Fy=F0*ky/s; w.vx=Vx;
       const dr=w.g.depth>0?-Math.sign(Vx)*Math.min(av*av*w.g.depth*220*c.tw,w.Fz*.3):0, fx=w.Fx+dr;
       add([n[0]*f+a[0]*fx+b[0]*w.Fy,n[1]*f+a[1]*fx+b[1]*w.Fy,n[2]*f+a[2]*fx+b[2]*w.Fy],r); }
     // mesin
-    if(this.hid>0) this.hid-=h; const kuat=this.rs?this.rs.tenaga*this.rs.panasK:1; let rpm=this.we*RPM, Te=0, thr=this.thr*this.tcCut; const rt=this.ratio(), Ie=c.Ie;
+    if(this.hid>0) this.hid-=h; const kuat=(this.rs?this.rs.tenaga*this.rs.panasK:1)*this.daya; let rpm=this.we*RPM, Te=0, thr=this.thr*this.tcCut; const rt=this.ratio(), Ie=c.Ie;
     if(c.ev){ const reg=this.on&&this.gear?Math.min(1,Math.max(0,Math.abs(rpm)-250)/900)*c.mass*G*.13*c.R/Math.abs(rt||9):0; const pk=curveAt(c.curve,Math.abs(rpm)); this.boost=lerp(this.boost,thr,Math.min(1,h*14));
       Te=this.on?(Math.abs(rpm)>c.red?0:this.boost*pk*kuat)-Math.sign(rpm)*Math.max(0,1-this.thr*6)*Math.min(reg,pk):0; if(!this.gear) Te=-this.we*.05; }
     else { const Tf=c.disp*(7+rpm*(c.diesel?.0065:.0034)); let Tw=curveAt(c.curve,Math.max(rpm,100));
@@ -150,7 +150,7 @@ export class Vehicle {
     const tb=c.brake*m*G*c.R;
     for(let i=0;i<4;i++){ const w=W[i],fade=1-clamp((w.temp-420)/500,0,.6); let b=tb*(w.f?c.bias:1-c.bias)/2*Math.min(1,Math.max(this.brk*w.abs,w.esc))*fade; if(!w.f) b+=this.hb*Math.max(m*G*.36*c.R,0);
       if(this.rs) b+=this.rs.seret[i]*w.Fz*.5*c.R; const heat=b*Math.abs(w.om)*h; w.temp+=heat/(w.f?m*3.3:m*2.4)-(w.temp-30)*h*(.004+Math.abs(w.vx||0)*.00085);
-      const rr=w.air?.5:(S=>w.Fz*c.R*(S.rr*(S.loose?1/c.loose:1)+(m>4000?.004:0)))(w.g.surf), dw=h*(b+rr)/w.I; w.om=Math.abs(w.om)<=dw?0:w.om-Math.sign(w.om)*dw; w.ang+=w.om*h; }
+      const rr=w.air?.5:(S=>w.Fz*c.R*(S.rr*(S.loose?1/c.loose:1)+(m>4000?.004:0)))(w.g.surf)*(this.ban?this.ban[i].r:1), dw=h*(b+rr)/w.I; w.om=Math.abs(w.om)<=dw?0:w.om-Math.sign(w.om)*dw; w.ang+=w.om*h; }
     // udara
     const sp=Math.hypot(...v), q=.5*RHO*sp; F[0]-=q*c.cda*v[0];F[1]-=q*c.cda*v[1];F[2]-=q*c.cda*v[2];
     for(let i=0;i<2;i++){ const l=q*sp*c.cl[i], z=i?this.b:-this.a; add([Y[0]*l,Y[1]*l,Y[2]*l],[Z[0]*z,Z[1]*z,Z[2]*z]); }
