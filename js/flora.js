@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { noise } from './route.js';
 const TL=new THREE.TextureLoader(),X={},TAU=Math.PI*2,hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
-let D=null; export const angin={value:0};
+let D=null; export const angin={value:0,w:{value:new THREE.Vector3(1,0,.2)}}; // value = waktu, w = arah (x,z) dan kuat angin
 export async function muatFlora(){ if(D) return; try{ const r=await fetch('flora/pohon.json'); if(r.ok) D=await r.json(); }catch(e){ console.warn('flora',e); } }
 export const adaFlora=()=>!!D;
 export function gbr(n,{ulang=0,srgb=1,dir='flora'}={}){ const k=dir+n; if(X[k]) return X[k]; const t=X[k]=TL.load(`${dir}/${n}.webp`); if(srgb) t.colorSpace=THREE.SRGBColorSpace; if(ulang) t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=ulang?8:4; return t; }
@@ -14,9 +14,9 @@ const TEMBUS=k=>`#if NUM_DIR_LIGHTS>0
   { vec3 L_=directionalLights[0].direction; float t_=pow(max(dot(normalize(vViewPosition),-L_),0.),3.)*${k}; outgoingLight+=diffuseColor.rgb*vec3(1.15,1.1,.55)*directionalLights[0].color*t_; }
 #endif
 #include <opaque_fragment>`;
-export function daun(o,{goyang=.02,tembus=.30,kunci='daun',dasar='position.y'}={}){ const m=new THREE.MeshStandardMaterial({roughness:.72,side:THREE.DoubleSide,alphaTest:.42,envMapIntensity:.7,...o}); m.onBeforeCompile=s=>{ s.uniforms.uA=angin; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uA;').replace('#include <begin_vertex>',`#include <begin_vertex>
+export function daun(o,{goyang=.02,tembus=.30,kunci='daun',dasar='position.y'}={}){ const m=new THREE.MeshStandardMaterial({roughness:.72,side:THREE.DoubleSide,alphaTest:.42,envMapIntensity:.7,...o}); m.onBeforeCompile=s=>{ s.uniforms.uA=angin; s.uniforms.uW=angin.w; s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uA;uniform vec3 uW;').replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
-  { float f_=instanceMatrix[3].x*.21+instanceMatrix[3].z*.17,k_=${goyang.toFixed(3)}*max(0.,${dasar}); transformed.x+=k_*(sin(uA*1.3+f_)+.5*sin(uA*3.1+position.z*1.7+f_)); transformed.z+=k_*.7*cos(uA*1.1+position.x*1.3+f_); }
+  { float f_=instanceMatrix[3].x*.21+instanceMatrix[3].z*.17,k_=${goyang.toFixed(3)}*max(0.,${dasar}); float s_=(sin(uA*1.3+f_)+.5*sin(uA*3.1+position.z*1.7+f_))*(.35+2.1*uW.z)+uW.z*uW.z*2.6*(.7+.3*sin(uA*.9+f_*.5)),r_=.7*cos(uA*1.1+position.x*1.3+f_)*(.35+1.3*uW.z); vec3 g_=vec3(uW.x*s_-uW.y*r_,0.,uW.y*s_+uW.x*r_); mat3 m_=mat3(instanceMatrix); transformed+=k_*(g_*m_)/max(dot(m_[1],m_[1]),1e-4); }
   #endif`); s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0')).replace('#include <opaque_fragment>',TEMBUS(tembus.toFixed(2))); }; m.customProgramCacheKey=()=>kunci+goyang+tembus; return m; }
 
 // gambar jauh: papan tegak yang memilih satu dari n arah pandang

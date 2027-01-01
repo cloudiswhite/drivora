@@ -70,7 +70,7 @@ export class Suasana{
     const w=this.w; if(T.kota>=.7) w.ramai=Math.max(w.ramai,.22*T.kota); const el=i.el??30,mlm=clamp((2-el)/8,0,1),pagi=clamp(1-Math.abs(el-8)/16,0,1)*(i.pagi?1:.4),hj=i.hujan?1:0,sj=i.salju?1:0,sepi=1/(1+sp/9),hutan=Math.max(clamp(1-w.f/80,0,1),clamp(1-w.p/45,0,1)*.6,T.pohon*.35);
     // lapisan tetap
     let ram=0,nD=0; for(const a of i.traf.L) if(!a.dead){ const d=hyp(a.x-c.x,(a.z??0)-c.z); if(d<220) nD++; } const padat=clamp(nD/26,0,1.2);
-    const K=n=>this.R1.has(n); this.lapis('kota',(K('kota')?.26+.34*padat:.05+.08*padat)*T.kota*(1-.45*mlm)*(1-.5*sj)); this.lapis('angin',(.030+.10*hutan+(i.berangin?.09:0))*(1-.4*mlm)*(K('angin')?1.9:.6)); this.lapis('air',Math.pow(clamp(1-w.w/42,0,1),1.6)*(K('air')?.42:.10)); this.lapis('hujan',hj*(.26+.05*Math.sin(this.t*.21))*(K('hujan')?1.7:.5),1,0,6500); this.lapis('atap',hj*(i.kabin&&!this.bw?.26:0));
+    const K=n=>this.R1.has(n); this.lapis('kota',(K('kota')?.26+.34*padat:.05+.08*padat)*T.kota*(1-.45*mlm)*(1-.5*sj)); this.lapis('angin',(.030+.10*hutan+.17*Math.min(1.2,+i.berangin||0))*(1-.4*mlm)*(K('angin')?1.9:.6)); this.lapis('air',Math.pow(clamp(1-w.w/42,0,1),1.6)*(K('air')?.42:.10)); this.lapis('hujan',hj*(i.hujan<.55?.42:Math.min(1.5,.55+.45*i.hujan))*(.26+.05*Math.sin(this.t*.21))*(K('hujan')?1.7:.5),1,0,6500); this.lapis('atap',hj*Math.min(1.5,.3+.7*i.hujan)*(i.kabin&&!this.bw?.26:0));
     const hewan=T.hewan*(1-hj*.85)*(1-sj); if(K('burung')) this.lapis('burung',(1-mlm)*hewan*(.10+.42*hutan)*(.4+.6*sepi)*(.65+.35*pagi)); this.lapis('jangkrik',mlm*hewan*(.05+.10*hutan)*(.35+.65*sepi)*(K('jangkrik')?2.4:.6)); this.lapis('tonggeret',(1-mlm)*hewan*clamp(hutan-.45,0,1)*.022*(R.theme==='jakarta'?.3:1)*(el>12?1:.3)); this.lapis('katak',mlm*(T.katak*(w.s<70||w.w<45?1:.25)+hj*.2*T.hewan)*.13);
     this.lapis('orang',w.ramai*(mlm?.8:1)*(hj?.4:1)*T.kota**.5*(K('orang')?.32:.05)*(.3+.7*sepi)); const ka=R.theme;
     // kejadian acak; ld = hitung mundur tiap jenis
@@ -80,7 +80,8 @@ export class Suasana{
     if(mlm>.6&&!hj){ if(T.hewan>.5) jadi('tokek',62,()=>this.sekali('tokek',.24,{...sek(8,40),rate:.92+r()*.12})); if(T.tek){ jadi('tektek',52/T.tek,()=>this.sekali('tektek',.24,sek(12,55))); jadi('putu',95/T.tek,()=>{ this.ld.putu+=9; this.pt={...sek(10,32),t:8}; }); } } else if(T.tek&&!hj&&w.ramai>.1) jadi('ting',44,()=>this.sekali('ting',.15,sek(10,45)));
     if(this.pt){ const a=this.arah(this.pt.x,this.pt.z); this.pt.t-=dt; this.lapis('putu',this.pt.t>0?.07*this.jauh(a.d,9):0,1,a.p); if(this.pt.t<-3) this.pt=null; }
     if(T.gam&&!hj) jadi('gamelan',(R.theme==='ubud'?70:130),()=>{ if(sp<12) this.sekali('gamelan',.15*T.gam,{...sek(35,70),f:2600}); });
-    if(hj) jadi('guruh',34,()=>r()<.25?this.sekali('petir',.2,{p:r()*1.4-.7}):this.sekali('guruh',K('guruh')?.62:.3,{p:r()*1.4-.7,rate:.85+r()*.2}));
+    for(const g of i.W.cu?.guruh||[]) if(g.t<=0&&!g.p){ g.p=1; const a=Math.sin(g.a)*c.rx+Math.cos(g.a)*c.rz; if(g.d<1400) this.sekali('petir',.55*(1-g.d/2600),{p:a*.7}); this.sekali('guruh',(K('guruh')?.85:.4)*Math.max(.25,1-g.d/8000),{p:a*.7,rate:.78+r()*.25}); } if(i.W.cu) i.W.cu.guruh=i.W.cu.guruh.filter(g=>g.t>-1);
+    if(hj&&!i.W.cuaca?.petir&&i.hujan>.8) jadi('guruh',70,()=>r()<.25?this.sekali('petir',.2,{p:r()*1.4-.7}):this.sekali('guruh',K('guruh')?.62:.3,{p:r()*1.4-.7,rate:.85+r()*.2}));
     this.lalin(i,c,sp,hj); this.rel(i,c,dt); }
   // kendaraan terdekat masing-masing mendapat suara sendiri, dengan efek Doppler
   lalin(i,c,sp,hj){ const {V,dt}=i,A=this.S.A,T=A.currentTime,L=[]; for(const a of i.traf.L){ if(a.dead||a.z===undefined) continue; const d=hyp(a.x-c.x,a.z-c.z,(a.y||0)-c.y); if(d<130) L.push([d*(a.bs?.75:1),d,a]); } L.sort((a,b)=>a[0]-b[0]); L.length=Math.min(L.length,this.n); const pakai=new Set(L.map(q=>q[2]));

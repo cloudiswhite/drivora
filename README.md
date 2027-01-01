@@ -156,6 +156,8 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 ## Cahaya, bahan, dan isi gang
 
 - `js/pantul.js` memotret sekitar mobil pemain ke kubus kecil, satu sisi tiap beberapa bingkai, lalu memakainya sebagai pantulan di cat, kaca, dan velg. Kualitas Ringan tidak memakainya.
+- Cuaca (`js/cuaca.js`): gerimis, hujan, hujan petir, kabut, dan angin dengan hembusan. Arah dan kuat angin menggerakkan pohon, daun kering, hujan, awan, suara, dan mendorong mobil. Guntur terdengar sesuai jarak kilat.
+- Malam: cahaya hanya datang dari lampu jalan, lampu mobil, jendela, papan nama, pendar langit kota, dan bulan bila sedang terbit. Bulan, 3.232 bintang (`js/bintang-data.js`), dan lima planet dihitung menurut tanggal, jam, dan letak kota. Langit Jakarta menampakkan lebih sedikit bintang daripada Puncak atau Ubud. Pilihan Malam memakai langit malam ini pukul 21.00 waktu setempat.
 - `js/rumah.js` menggambar muka rumah (pintu, rolling door, jendela berteralis, nako, roster) dengan relief dan kekasaran sendiri, plester yang mengelupas sampai bata, dan jendela yang menyala berbeda-beda di malam hari.
 - `js/gang.js` mengisi gang: lampu dinding yang menerangi sekitarnya, kabel melintang, kanopi seng, meteran listrik, tabung gas, tong, pot, ember, bangku, dan tempat sampah. Letaknya karangan, bukan data nyata.
 - Warna akhir memakai campuran dua pemetaan warna (ACES dan Neutral) supaya merah tetap merah.
@@ -168,6 +170,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Ketinggian dari [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
 - Langit HDRI dan tekstur dari [Poly Haven](https://polyhaven.com), CC0.
 - Pohon, rumput, daun teh, noda, dan fasad dari [Poly Haven](https://polyhaven.com) dan [ambientCG](https://ambientcg.com), CC0.
+- Katalog bintang XHIP/Hipparcos dari [d3-celestial](https://github.com/ofrohn/d3-celestial), BSD-3-Clause; teks lisensinya ada di `js/bintang-data.js`.
 - Cuaca dari [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Layanan gratisnya untuk pemakaian nonkomersial.
 - three.js, PeerJS, dan qrcode-generator berlisensi MIT. Huruf Overpass berlisensi SIL OFL. Teks lisensinya ada di `pustaka/`.
 - Rekaman suasana di `suara/` dipotong dan diolah ulang dari kumpulan [Blanket](https://github.com/rafaelmardojai/blanket): kota oleh [gezortenplotz](https://freesound.org/people/gezortenplotz/sounds/44796/), hujan oleh [alex36917](https://freesound.org/people/alex36917/sounds/524605/), guruh oleh [Digifish music](https://freesound.org/people/digifishmusic/sounds/41739/) (CC BY); burung oleh kvgarlic, air oleh gluckose, angin oleh felix.blume (CC0); jangkrik oleh Lisa Redfern dan keramaian oleh stephan (domain publik).

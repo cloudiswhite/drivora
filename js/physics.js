@@ -152,7 +152,8 @@ export class Vehicle {
       if(this.rs) b+=this.rs.seret[i]*w.Fz*.5*c.R; const heat=b*Math.abs(w.om)*h; w.temp+=heat/(w.f?m*3.3:m*2.4)-(w.temp-30)*h*(.004+Math.abs(w.vx||0)*.00085);
       const rr=w.air?.5:(S=>w.Fz*c.R*(S.rr*(S.loose?1/c.loose:1)+(m>4000?.004:0)))(w.g.surf)*(this.ban?this.ban[i].r:1), dw=h*(b+rr)/w.I; w.om=Math.abs(w.om)<=dw?0:w.om-Math.sign(w.om)*dw; w.ang+=w.om*h; }
     // udara
-    const sp=Math.hypot(...v), q=.5*RHO*sp; F[0]-=q*c.cda*v[0];F[1]-=q*c.cda*v[1];F[2]-=q*c.cda*v[2];
+    const wa=this.angin,va=wa?[v[0]-wa[0],v[1],v[2]-wa[2]]:v, sp=Math.hypot(...v), q=.5*RHO*sp, qa=.5*RHO*Math.hypot(...va); F[0]-=qa*c.cda*va[0];F[1]-=q*c.cda*v[1];F[2]-=qa*c.cda*va[2];
+    if(wa){ const s=-(wa[0]*X[0]+wa[2]*X[2]),k=-.5*RHO*Math.max(8,Math.hypot(...va))*s*c.L*c.H*.62,z=-c.L*.05; add([X[0]*k,X[1]*k,X[2]*k],[Z[0]*z+Y[0]*.15,Z[1]*z+Y[1]*.15,Z[2]*z+Y[2]*.15]); } // dorongan angin samping
     for(let i=0;i<2;i++){ const l=q*sp*c.cl[i], z=i?this.b:-this.a; add([Y[0]*l,Y[1]*l,Y[2]*l],[Z[0]*z,Z[1]*z,Z[2]*z]); }
     // integrasi
     const w=this.w,I=this.I, t=[X,Y,Z].map(A=>A[0]*T[0]+A[1]*T[1]+A[2]*T[2]);
