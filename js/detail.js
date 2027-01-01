@@ -11,7 +11,7 @@ export function* detail(W,FW,clear){ const R=W.R,th=R.theme,vc=W.m.vc,q=W.q,r=rn
   // ---- gedung
   const ac=[],mesin=[],tangga=[],kanopi=[],lobi=[],parabola=[],pagar=[],gerbang=[],satpam=[],neon=[]; const warna=['#b5332a','#1f6b46','#20508f','#d98a1e','#6d6f72','#8c2f5b','#e4e0d4'].map(C);
   const besar=new Map(); for(const f of FW){ const b=besar.get(f.B); if(!b||f.l>b.l) besar.set(f.B,f); } let nb=0;
-  for(const B of R.B){ if((++nb&31)===0) yield; const cx=(B.a+B.b)/2,cz=(B.c+B.d)/2,y=R.grid(cx,cz),p=B.p,n=p.length,f=besar.get(B); if(B.mn>3) continue;
+  for(const B of R.B){ if((++nb&31)===0) yield; const cx=(B.a+B.b)/2,cz=(B.c+B.d)/2,y=R.grid(cx,cz),p=B.p,n=p.length,f=besar.get(B); if(B.mn>3||B.sk) continue;
     if(B.house){ if(!f||r()<.25) continue; const gap=[3.4,2.6,1.9].find(g=>{ const X=f.mx+f.nx*g,Z=f.mz+f.nz*g; return clear(X,Z,.5); }); if(!gap) continue; const m=Math.max(2,Math.round((f.l+1.6)/2.4)),gt=r()*m|0; for(let i=0;i<m;i++){ const u=(i-(m-1)/2)*2.4,X=f.mx+f.ux*u+f.nx*gap,Z=f.mz+f.uz*u+f.nz*gap; if(!clear(X,Z,.35)) continue; const a=Math.atan2(f.nx,f.nz); (i===gt?gerbang:pagar).push([X,R.grid(X,Z)-.05,Z,a,1,i===gt?undefined:warna[B.i%2?6:4]]); if(i!==gt) for(const k of[-.8,0,.8]) R.addObst(X+f.ux*k,Z+f.uz*k,.35); } continue; }
     // unit AC di dinding belakang dan samping
     if(B.h>5&&B.h<34&&!alam&&!B.st&&q){ let m=0; for(let i=0;i<n&&m<(q>1?9:4);i++){ const a=p[i],b=p[(i+1)%n],l=hyp(b[0]-a[0],b[1]-a[1]); if(l<4||f&&f.a===a) continue; const ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,nx=uz,nz=-ux; for(let t=1.6;t<l-1&&m<9;t+=3.1+r()*4){ const lt=1+(r()*Math.min(5,B.h/3.6-1)|0); ac.push([a[0]+ux*t+nx*.2,y+lt*3.6-.5,a[1]+uz*t+nz*.2,Math.atan2(nx,nz),1]); m++; } } }

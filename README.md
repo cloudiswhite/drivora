@@ -108,6 +108,14 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - `js/flora.js` (tumbuhan, kebun teh, hutan), `js/tanah.js` (tanah, sawah, air, jembatan), `js/kota.js` (pipa, papan nama, genangan)
 - `pustaka/`: three.js, PeerJS, qrcode-generator, dan huruf Overpass
 
+## Flyover dan kawasan Dukuh Atas
+
+- Benda di tanah (tiang jembatan, pohon, gedung rendah, mobil parkir) tidak lagi menabrak mobil yang berada di atas jalan layang. Tiang jembatan juga tidak lagi berdiri di dalam lajur.
+- Pembatas yang terlihat dan pembatas yang menahan mobil kini memakai satu data yang sama (`dinding()` dan `pagar()` di `js/citymap.js`).
+- `js/dukuhatas.js` membangun kawasan transit Sudirman Dukuh Atas: Stasiun Sudirman, Stasiun BNI City, terowongan dan pelataran Jalan Kendal, Jalan Blora, taman berundak di atas stasiun MRT, jembatan multiguna (JPM), dan atap stasiun LRT.
+- Denahnya dari OpenStreetMap. Bentuk dan warna mengikuti foto Wikimedia Commons: "Sudirman railway station", "Stasiun BNI City Outside", "DJI 0420 - Jakarta", dan "Pemandangan Stasiun Sudirman dan Stasiun LRT Dukuh Atas". Foto itu hanya dilihat sebagai acuan dan tidak ikut dimuat di game.
+- Yang masih perkiraan: gambar mural di terowongan Kendal, undakan taman, kanopi pintu MRT, tinggi jembatan JPM, dan bagian dalam stasiun.
+
 ## Sumber dan lisensi
 
 - Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.
