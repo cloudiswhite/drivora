@@ -106,6 +106,11 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Spion (`js/kaca.js`): kaca luar mengikuti bentuk rumah spion tiap mobil dan agak cembung, spion tengah membulat. Ketiganya memantulkan pandangan masing-masing, termasuk hujan dan butir air di kacanya.
 - Wiper: tekan V (mati, pelan, cepat). Air dan debu hanya hilang di bagian yang dilewati bilah. Saat kaca kering, wiper menyemprotkan air pembersih dulu. Debu bertambah sesuai jarak, lebih cepat di jalan tanah.
 
+## Atap, hujan, dan tampilan HP
+
+- Hujan dan genangan tidak masuk ke bawah kanopi SPBU, bengkel, dan tambal ban (`atapDekat` di `js/layanan3d.js`).
+- Di layar HP mendatar, panel SPBU dan bengkel punya tombol tutup, dan di kabin batas kecepatan serta penunjuk arah ada di bawah deretan tombol.
+
 ## Susunan berkas
 
 - `index.html`, `style.css`, `js/`: game
