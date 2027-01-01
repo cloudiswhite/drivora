@@ -99,6 +99,13 @@ Pilih mobil, lalu tekan **Modifikasi mobil**. Pilihan disimpan untuk setiap mobi
 
 Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil berjalan. Angka 0–100 dan kecepatan puncak dihitung dari fisika game.
 
+## Corak, klakson, spion, dan wiper
+
+- Corak bodi (`js/corak.js`): 27 pilihan di Bengkel, tab Cat, antara lain garis balap, api, tribal, batik kawung, parang, mega mendung, kamuflase, zebra, kristal, galaksi, karat, dan serat karbon. Warna kedua bisa diganti.
+- Klakson: tekan H atau tombol klakson. Di Bengkel, tab Mesin, pakai **Coba klakson**. Suaranya tidak menunggu suara mesin dan tidak ikut volume suasana.
+- Spion (`js/kaca.js`): kaca luar mengikuti bentuk rumah spion tiap mobil dan agak cembung, spion tengah membulat. Ketiganya memantulkan pandangan masing-masing, termasuk hujan dan butir air di kacanya.
+- Wiper: tekan V (mati, pelan, cepat). Air dan debu hanya hilang di bagian yang dilewati bilah. Saat kaca kering, wiper menyemprotkan air pembersih dulu. Debu bertambah sesuai jarak, lebih cepat di jalan tanah.
+
 ## Susunan berkas
 
 - `index.html`, `style.css`, `js/`: game

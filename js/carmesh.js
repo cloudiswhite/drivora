@@ -1,5 +1,6 @@
 // Bodi mobil dibentuk dari penampang (loft) menurut profil tiap kelas, bukan dari berkas model.
 import * as THREE from 'three';
+import { KacaDepan, Spion, tanpaWiper } from './kaca.js';
 import { dasbor, setir, kacaDepan, bahanKabin, papan, warna } from './kabin.js';
 import { lalu, hero, muatHero, gabung, aoMat } from './mobil3d.js';
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -77,7 +78,7 @@ let RIMTEX; function buildBaru(c,q,color,interior){ const D0=lalu(c.id),g=new TH
   if(!q) for(const k in M) M[k].userData.lalin=1; M.skin=[]; M.tint=v=>M.paint.color.set(v); const K0=loft(c,-1),body=new THREE.Group(); g.add(body); const out={group:g,M,spec:c,K:K0,baru:1,body};
   out.wheels=[0,1,2,3].map(i=>{ const a=new THREE.Group(),b=new THREE.Group(),x=i%2?1:-1,f=new THREE.Group(); a.add(b); a.position.set(x*(hw-c.tw*.52-.015),c.R,i<2?D0.zf:D0.zr); f.rotation.y=x<0?Math.PI:0; b.add(f); g.add(a); return {steer:a,spin:b,f,x:a.position.x,z:a.position.z}; });
   const add=(o,geo,m,sh=true)=>{ const x=new THREE.Mesh(geo,m); x.castShadow=sh; x.receiveShadow=true; o.add(x); return x; };
-  const isi=D=>{ body.clear(); for(const w of out.wheels){ w.f.clear(); w.rem&&w.steer.remove(w.rem); } for(const k in D.b){ const m=add(body,D.b[k],M[k],!/glass|lens|sig|rev|dalam/.test(k)); m.name=k; if(k==='lens'||k==='lensR'&&q) m.renderOrder=2; if(k==='dalam') out.dalam=m; }
+  const isi=D=>{ body.clear(); for(const w of out.wheels){ w.f.clear(); w.rem&&w.steer.remove(w.rem); } for(const k in D.b){ const m=add(body,k==='matte'&&interior&&D!==D0?tanpaWiper(c.id,D.b[k]):D.b[k],M[k],!/glass|lens|sig|rev|dalam/.test(k)); m.name=k; if(k==='lens'||k==='lensR'&&q) m.renderOrder=2; if(k==='dalam') out.dalam=m; }
     for(const w of out.wheels) for(const k in D.w){ if(k==='cal'){ const r=w.rem=new THREE.Group(); r.rotation.y=w.f.rotation.y; add(r,D.w[k],M.cal,false); w.steer.add(r); } else add(w.f,D.w[k],M[k],k==='tyre'||k==='rim').name=k; }
     if(q) for(const [i,p] of D.plate.entries()){ const m=add(body,new THREE.PlaneGeometry(.43,.135),M.plate||(M.plate=S({map:plate(),roughness:.4})),false); m.position.set(...p); m.rotation.y=i?0:Math.PI; } out.pasca?.(); };
   if(q&&hero(c.id)) isi(hero(c.id)); else { isi(D0); if(q) out.muat=muatHero(c.id).then(D=>{ isi(D); return true; }).catch(e=>{ console.warn('model mobil',e); return false; }); }
@@ -130,19 +131,9 @@ function cabin(c,K,g){ // kokpit setir kanan
   const mv=document.createElement('canvas'); mv.width=mv.height=256; const mt=new THREE.CanvasTexture(mv); mt.colorSpace=THREE.SRGBColorSpace; const map=new THREE.Mesh(new THREE.PlaneGeometry(.246,.142),new THREE.MeshBasicMaterial({map:mt,toneMapped:false})); map.position.set(-.0435,dy+.063,dz+.0305); map.rotation.set(-.12,.14,0); o.add(map);
   // tuas transmisi, rem tangan, spion samping
   const lev=new THREE.Group(); lev.position.set(0,dy-.48,dz+.38); lev.add(new THREE.Mesh(merge([[cyl(.008,.011,.17,8),'#b5bbc0',at(0,.085,0)],[new THREE.SphereGeometry(.030,14,10),'#141517',at(0,.185,0)],[new THREE.CylinderGeometry(.045,.07,.06,12),'#1a1b1d',at(0,.01,0)]]),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45}))); o.add(lev); const hbr=new THREE.Group(); hbr.position.set(-.05,dy-.47,dz+.78); hbr.add(new THREE.Mesh(merge([[box(.03,.03,.24),'#1a1c1e',at(0,.02,-.12,.12)],[cyl(.018,.018,.10,10).rotateX(Math.PI/2),'#2b2e31',at(0,.034,-.22,.12)]]),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}))); o.add(hbr);
-  const sm=[]; if(!tr){ const mu=s.gh[0]+(s.gh[1]-s.gh[0])*.42,my=top(mu)+.10,mz=zu(mu)+.03; for(const x of[1,-1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(.165,.105),new THREE.MeshBasicMaterial({color:'#8a949c'})); m.position.set(x*(hw+.075),my,mz+.072); m.rotation.y=x>0?-.32:.42; o.add(m); sm.push(m); } }
-  // spion tengah
-  const mir=new THREE.Mesh(new THREE.PlaneGeometry(.215,.062),new THREE.MeshBasicMaterial({color:'#8a949c'})); const mf=new THREE.Mesh(papan(.236,.080,.026,.03,.008),new THREE.MeshStandardMaterial({color:'#111',roughness:.7})); const mg=new THREE.Group(); mf.position.z=-.016; mg.add(mir,mf); const my=Math.min(Hr-.12,e.y+.12); mg.position.set(e.x*.12,my,Math.max(lerp(cz,rz,(my-cy)/(Hr-cy))+.075,e.z-.66)); mg.rotation.y=.28; o.add(mg);
-  // wiper
-  const wip=[]; const slope=Math.atan2(zu(s.gh[1])-cz,Hr-cy); for(const x of[e.x+.12,e.x-.52]){ const p=new THREE.Group(); p.position.set(x,cy+.015,cz-.0); p.rotation.x=slope; const a=new THREE.Group(); const len=tr?.62:.52; const m=new THREE.Mesh(box(.014,len,.012),new THREE.MeshStandardMaterial({color:'#0c0d0e'})); m.position.set(0,len/2,-.03); a.add(m); a.rotation.z=1.45; p.add(a); g.add(p); wip.push(a); }
   // kaca depan untuk tetes hujan
-  const w0=hw*.88,w1=hw*s.roof*.93,q=new THREE.BufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute([-w0,cy,cz+.03,w0,cy,cz+.03,w1,Hr-.05,rz+.02,-w1,Hr-.05,rz+.02],3)); q.setAttribute('uv',new THREE.Float32BufferAttribute([-w0,0,w0,0,w1,Math.hypot(Hr-cy,rz-cz),-w1,Math.hypot(Hr-cy,rz-cz)],2)); q.setIndex([0,1,2,0,2,3]);
-  const rain=new THREE.Mesh(q,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},amt:{value:0},a:{value:1.45},da:{value:0},px:{value:new THREE.Vector2(e.x+.12,e.x-.52)},len:{value:tr?.62:.52},lum:{value:1}},vertexShader:'varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 p;uniform float t,amt,a,da,len,lum;uniform vec2 px;float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}
-    float wiped(float x0){vec2 d=p-vec2(x0,.0);float r=length(d);if(r>len||r<.06)return 0.;float g=atan(-d.x,d.y);if(g<-.25||g>1.5)return 0.;return smoothstep(.0,.05,len-r)*step(.01,da)*.93;}
-    void main(){float o=0.,cr=0.;for(int k=0;k<3;k++){float s=k==0?26.:k==1?58.:120.;vec2 q=p*s;vec2 c=floor(q);float r=h(c+float(k)*9.);float lari=step(.86,r)*(k==0?1.:0.),ph=fract(t*(.16+.3*lari)*(.5+r)+r*7.);vec2 f=fract(q)-.5-(vec2(h(c+3.),h(c+5.))-.5)*.55;f.y+=ph*ph*(lari>0.?.8:.12)-.06;float rad=(k==0?.10:.12)+.13*r*r;vec2 g=f*vec2(1.+.35*r,.82);float d=length(g)/rad,ada=step(1.-amt*(k==0?.30:.62),h(c+floor(t*(.16+.3*lari)*(.5+r)+r*7.)))*smoothstep(1.,.8,ph);float w=smoothstep(1.,.80,d)*ada,rim=smoothstep(.45,.95,d);float up=g.y/rad;o+=w*(.07+.30*rim*smoothstep(-.1,.8,up)+.16*rim);cr+=w*(.55*smoothstep(.1,-.8,up)+1.1*smoothstep(.22,.0,length(g/rad-vec2(-.35,.42))));}
-    float k=1.-max(wiped(px.x),wiped(px.y));o*=k;cr*=k;float a_=min(o+cr*.35,.55);gl_FragColor=vec4(mix(vec3(.10,.12,.14),vec3(.86,.92,.98),clamp(cr/(o+cr+.001)*1.5,0.,1.))*lum,a_);}`})); rain.visible=false; o.add(rain); const kaca=kacaDepan(q); kaca.material.uniforms.hi.value=Math.hypot(Hr-cy,rz-cz); o.add(kaca);
-  g.add(o); return {group:o,steer:st,cv,tx,mv,mt,mir,sm,lev,hbr,wip,rain,kaca,eye:e}; }
+  const mu=s.gh[0]+(s.gh[1]-s.gh[0])*.42,KP={cy,cz,Hr,rz,hw,roof:s.roof,truk:tr,sp:tr?null:[hw+.075,top(mu)+.10,zu(mu)+.102,.165,.105]},hid=new KacaDepan(c,KP,g),spion=new Spion(c,KP,o,e,hid); const kaca=kacaDepan(hid.geo); kaca.material.uniforms.hi.value=Math.hypot(Hr-cy,rz-cz); o.add(kaca);
+  g.add(o); return {group:o,steer:st,cv,tx,mv,mt,lev,hbr,hid,spion,kaca,eye:e}; }
 
 // geometri gabungan ringan: cat (diwarnai per instans) dan sisanya
 const LX={}; // versi ringan untuk jarak jauh: badan kasar, roda silinder, lampu kotak
