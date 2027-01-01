@@ -103,7 +103,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - `js/detail.js`: detail gedung, rambu, penunjuk arah, dan perabot jalan
 - `js/sambung.js` dan `js/hp.js`: HP sebagai setir
 - `peta/`, `mobil/`, `pbr/`, `langit/`, `galeri/`: data peta, model, tekstur, langit, gambar
-- `peta/<kota>_r.json`: bangunan tambahan di tepi jalan, dimuat pada kualitas sedang dan tinggi saja
+- `peta/<kota>_r.json`: bangunan kecil dari tepi jalan sampai bagian dalam blok; kualitas tinggi memuat semuanya, kualitas sedang 40% yang terdekat ke jalan
 - `flora/`, `fasad/`: pohon, rumput, teh, dan fasad dari pindaian foto
 - `js/flora.js` (tumbuhan, kebun teh, hutan), `js/tanah.js` (tanah, sawah, air, jembatan), `js/kota.js` (pipa, papan nama, genangan)
 - `pustaka/`: three.js, PeerJS, qrcode-generator, dan huruf Overpass
@@ -111,6 +111,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 ## Sumber dan lisensi
 
 - Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.
+- Letak tujuan, nama usaha, serta lebar gang dari ekspor OpenStreetMap lengkap oleh [HOT](https://data.humdata.org/dataset/hotosm_idn_buildings) (11 Oktober 2026, ODbL). Nama yang tidak ada di OpenStreetMap diambil dari Overture Places dan letaknya bisa meleset. Google Maps tidak dipakai karena [aturannya](https://developers.google.com/maps/documentation/tile/policies?hl=id) melarang data peta diekstrak atau dijiplak.
 - Ketinggian dari [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
 - Langit HDRI dan tekstur dari [Poly Haven](https://polyhaven.com), CC0.
 - Pohon, rumput, daun teh, noda, dan fasad dari [Poly Haven](https://polyhaven.com) dan [ambientCG](https://ambientcg.com), CC0.
