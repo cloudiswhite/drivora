@@ -164,6 +164,9 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Warna akhir memakai campuran dua pemetaan warna (ACES dan Neutral) supaya merah tetap merah.
 - Gambar baru: `fasad/dinding*.webp` dan `pbr/semen*.jpg`, dibuat dengan `flora-skrip/dinding.py` dari Poly Haven (CC0).
 
+- Warna akhir (`js/sinema.js`) mengikuti tinggi matahari: siang biru, hijau, dan cokelat; matahari rendah kuning dan oranye dengan berkas cahaya; malam hitam dengan lampu hangat dan dingin. Kualitas ringan memakai hitungan yang lebih sederhana.
+- Rincian jalan (`pbr/rinci.webp`): butir batu, retak, dan noda yang dihitung dari nol (`flora-skrip/rinci.py`), dipasang menurut letak di dunia.
+
 ## Sumber dan lisensi
 
 - Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.
