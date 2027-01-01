@@ -33,7 +33,7 @@ export function gabung(L){ let n=0,m=0; for(const [g] of L){ n+=g.attributes.pos
 // kanal alfa warna titik = AO dari Cycles: meredupkan cahaya lingkungan, bukan sinar matahari langsung
 export const RIG={RP:{value:[0,1,2].map(()=>new THREE.Vector3(0,0,9))},RC:{value:[0,1,2].map(()=>new THREE.Vector3())},RO:{value:new THREE.Vector3()},RK:{value:0}};
 export function aoMat(m,flake){ m.vertexColors=true; m.onBeforeCompile=s=>{ Object.assign(s.uniforms,RIG,m.userData.lalin?{RK:{value:0}}:{}); s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 RP[3],RC[3],RO; uniform float RK;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-      if(RK>0.){ float w_=RK*smoothstep(3.6,2.9,distance(RO,geometryPosition)); for(int i=0;i<3;i++){ vec3 e_=RP[i]-geometryPosition; float d_=dot(e_,e_); e_/=sqrt(d_); reflectedLight.directDiffuse+=.42*diffuseColor.rgb*RC[i]*max(0.,dot(geometryNormal,e_)*.8+.2)/(1.+d_*.06)*w_; reflectedLight.directSpecular+=RC[i]*pow(max(dot(geometryNormal,normalize(e_+geometryViewDir)),0.),70.)*.16*w_*(1.-material.roughness*.6); } }`); 
+      if(RK>0.){ float w_=RK*smoothstep(3.6,2.9,distance(RO,geometryPosition)); for(int i=0;i<3;i++){ vec3 e_=RP[i]-geometryPosition; float d_=dot(e_,e_); e_/=sqrt(d_); reflectedLight.directDiffuse+=.32*diffuseColor.rgb*RC[i]*max(0.,dot(geometryNormal,e_)*.8+.2)/(1.+d_*.06)*w_; reflectedLight.directSpecular+=RC[i]*pow(max(dot(geometryNormal,normalize(e_+geometryViewDir)),0.),70.)*.16*w_*(1.-material.roughness*.6); } }`); 
     s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
       { 
 #ifdef USE_COLOR_ALPHA
@@ -43,7 +43,7 @@ float ao_=1.;
 #endif
  reflectedLight.indirectDiffuse*=ao_; float so_=clamp(pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.)+ao_,exp2(-16.*material.roughness-1.))-1.+ao_,0.,1.); reflectedLight.indirectSpecular*=so_;
       #ifdef USE_CLEARCOAT
-      clearcoatSpecularIndirect*=so_;
+      clearcoatSpecularIndirect*=so_*${flake?'1.85':'1.'};
       #endif
       reflectedLight.directDiffuse*=mix(.55,1.,smoothstep(0.,.6,ao_)); }`); if(m.transparent) return; s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a=1.;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey=()=>'ao'+(flake?1:0)+(m.transparent?1:0); return m; }

@@ -145,6 +145,14 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Urutan gambar: mobil, gedung, tanaman, jalan, tanah, lalu langit (`urutan()` di `js/sinema.js`). Yang tertutup tidak ikut dihitung.
 - Gedung jauh digabung per petak 1,5 km (`cakrawala()` di `js/zona.js`).
 
+## Cahaya, bahan, dan isi gang
+
+- `js/pantul.js` memotret sekitar mobil pemain ke kubus kecil, satu sisi tiap beberapa bingkai, lalu memakainya sebagai pantulan di cat, kaca, dan velg. Kualitas Ringan tidak memakainya.
+- `js/rumah.js` menggambar muka rumah (pintu, rolling door, jendela berteralis, nako, roster) dengan relief dan kekasaran sendiri, plester yang mengelupas sampai bata, dan jendela yang menyala berbeda-beda di malam hari.
+- `js/gang.js` mengisi gang: lampu dinding yang menerangi sekitarnya, kabel melintang, kanopi seng, meteran listrik, tabung gas, tong, pot, ember, bangku, dan tempat sampah. Letaknya karangan, bukan data nyata.
+- Warna akhir memakai campuran dua pemetaan warna (ACES dan Neutral) supaya merah tetap merah.
+- Gambar baru: `fasad/dinding*.webp` dan `pbr/semen*.jpg`, dibuat dengan `flora-skrip/dinding.py` dari Poly Haven (CC0).
+
 ## Sumber dan lisensi
 
 - Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.

@@ -1,0 +1,18 @@
+// Pantulan nyata di badan mobil pemain: sekitar mobil dipotret ke kubus kecil, satu sisi tiap beberapa bingkai, lalu dihaluskan menjadi peta lingkungan.
+import * as THREE from 'three';
+const sisi=[0,4,1,5,2,0,4,1,5,3]; // samping paling sering, atas dan bawah sekali tiap putaran
+export class Pantulan{
+  constructor(r){ this.r=r; const o={type:THREE.HalfFloatType,magFilter:THREE.LinearFilter,minFilter:THREE.LinearFilter,generateMipmaps:false}; this.k=new THREE.WebGLCubeRenderTarget(256,o); this.c=new THREE.CubeCamera(.25,300,this.k); this.c.coordinateSystem=r.coordinateSystem; this.c.updateCoordinateSystem(); this.pm=new THREE.PMREMGenerator(r); this.i=0; this.n=0; this.x=new THREE.Vector3(1e9,0,0); this.b=0; this.ada=false;
+    this.m=new THREE.ShaderMaterial({uniforms:{t:{value:null},a:{value:1}},vertexShader:'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:'varying vec2 v; uniform sampler2D t; uniform float a; void main(){ gl_FragColor=vec4(texture2D(t,v).rgb,a); }',transparent:true,depthTest:false,depthWrite:false,toneMapped:false}); this.s=new THREE.Scene(); const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.m); q.frustumCulled=false; this.s.add(q); this.oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1); }
+  // bahan mobil yang mengilap memakai peta ini, bagian kabin tidak
+  pasang(car){ this.car=car; this.L=new Set(); const kb=car.cabin?.group; const J=o=>{ if(o===kb) return; for(const m of[].concat(o.material||[])) if(m.isMeshStandardMaterial&&!m.envMap) this.L.add(m); o.children.forEach(J); }; J(car.group); if(this.ada) this.pakai(); }
+  pakai(){ for(const m of this.L){ if(!m.envMap) m.userData.ei=m.envMapIntensity; m.envMap=this.h.texture; } }
+  terang(W){ const e=W.scene.environmentIntensity; for(const m of this.L||[]) if(m.envMap) m.envMapIntensity=e*Math.min(1.25,m.userData.ei); }
+  lepas(){ for(const m of this.L||[]) if(m.envMap){ m.envMap=null; m.envMapIntensity=m.userData.ei??1; } this.ada=false; }
+  potret(W,i){ const r=this.r,g=this.car.group,K=this.c.children[i],sh=r.shadowMap.autoUpdate,pu=W.pu,op=pu?.op.value; g.visible=false; r.shadowMap.autoUpdate=false; if(pu) pu.op.value=0; this.c.position.copy(g.position); this.c.position.y+=this.car.spec.H*.55+(i===3?1.8:0); this.c.updateMatrixWorld(true); r.setRenderTarget(this.k,i); W.cull(K); r.render(W.scene,K); r.setRenderTarget(null); if(pu) pu.op.value=op; r.shadowMap.autoUpdate=sh; g.visible=true; }
+  olah(){ this.p=this.pm.fromCubemap(this.k.texture,this.p||null); if(!this.h){ this.h=this.p.clone(); this.h.texture.mapping=this.p.texture.mapping; this.h.texture.name='pantulan'; this.h.texture.isRenderTargetTexture=true; } }
+  campur(a){ const r=this.r,ac=r.autoClear; this.m.uniforms.t.value=this.p.texture; this.m.uniforms.a.value=a; r.autoClear=false; r.setRenderTarget(this.h); r.render(this.s,this.oc); r.setRenderTarget(null); r.autoClear=ac; }
+  penuh(W){ this.x.copy(this.car.group.position); this.i=this.b=0; for(let i=0;i<6;i++) this.potret(W,i); this.olah(); this.campur(1); this.ada=true; this.pakai(); this.terang(W); }
+  langkah(W,mutu){ if(!mutu||!this.car){ if(this.ada) this.lepas(); return; } if(!this.ada||this.x.distanceToSquared(this.car.group.position)>3600) return this.penuh(W); this.n++; this.terang(W);
+    if(this.b>0){ this.campur(1/this.b); this.b--; return; } const jauh=this.x.distanceToSquared(this.car.group.position)>.2,T=(jauh?mutu>1?4:7:mutu>1?9:18); if(this.n%T) return; if(this.i===sisi.length){ this.i=0; this.olah(); this.b=5; return; } if(this.i===0||jauh&&this.i===4) this.x.copy(this.car.group.position); this.potret(W,sisi[this.i++]); if(this.i===5) { this.olah(); this.b=4; } }
+}

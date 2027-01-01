@@ -20,7 +20,7 @@ float pola(int i,vec3 P){ vec3 d=P-LP[i].xyz; float ty=LC[i].w; vec3 dn=normaliz
 // urutan menggambar benda padat: mobil pemain, gedung, tanaman, jalan, tanah, lalu langit. Yang di depan lebih dulu, sehingga yang tertutup tidak ikut dihitung
 const urut=a=>{ const u=a.object.userData.dk; return u!==undefined?u:a.material.userData.dk||0; };
 export const urutan=(a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||urut(a)-urut(b)||a.material.id-b.material.id||a.z-b.z||a.id-b.id;
-export function tandai(W){ const M=W.m; for(const k of['leaf']) if(M[k]) M[k].userData.dk=1; for(const k of['asphalt','walk','shoulder','gang','old','kerbf','gravel','dirt']) if(M[k]) M[k].userData.dk=2; if(M.ground) M.ground.userData.dk=3; W.scene.traverse(o=>{ const m=o.material; if(m?.alphaTest>0&&!m.userData.dk) m.userData.dk=1; }); }
+export function tandai(W){ const M=W.m; for(const k of['leaf']) if(M[k]) M[k].userData.dk=1; for(const k of['asphalt','walk','shoulder','gang','semen','old','kerbf','gravel','dirt']) if(M[k]) M[k].userData.dk=2; if(M.ground) M.ground.userData.dk=3; W.scene.traverse(o=>{ const m=o.material; if(m?.alphaTest>0&&!m.userData.dk) m.userData.dk=1; }); }
 export class Fokus{
   constructor(rnd){ this.r=rnd; rnd.setOpaqueSort?.(urutan); this.sz=new THREE.Vector2(); this.sc=new THREE.Scene(); this.oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1); this.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)); this.q.frustumCulled=false; this.sc.add(this.q); this.T=0; this.pil=[]; this.nl=0; }
   bahan(n,lv){ const kosong=()=>Array.from({length:n},()=>new THREE.Vector4()); const U=this.u={tC:{value:null},tD:{value:null},tV:{value:null},tA:{value:null},kl:{value:new THREE.Vector2()},tB:{value:null},tG:{value:this.g||(this.g=gobo())},px:{value:new THREE.Vector2()},hp:{value:new THREE.Vector2()},near:{value:.1},far:{value:6000},a:{value:0},b:{value:1},n0:{value:0},n1:{value:0},mx:{value:0},nm:{value:0},iV:{value:new THREE.Matrix4()},tn:{value:new THREE.Vector2()},ofs:{value:new THREE.Vector2()},cp:{value:V3()},LP:{value:kosong()},LC:{value:kosong()},LD:{value:kosong()},T:{value:0},amb:{value:new THREE.Vector3(1,1,1)},ml:{value:0},fd:{value:0},fh:{value:60},fb:{value:0},wet:{value:0},iC:{value:new THREE.Matrix4()},cd:{value:V3()},rig:{value:0},RP:{value:[V3(),V3(),V3()]},RC:{value:[V3(),V3(),V3()]},vs:{value:0},vk:{value:.2},VP:{value:new THREE.Matrix4()},redup:{value:1},kab:{value:0},AT:{value:kosong().slice(0,3)},AB:{value:kosong().slice(0,3)},tS:{value:null},mS:{value:new THREE.Matrix4()},sS:{value:0},L0:{value:V3()},sk:{value:V3()},bl:{value:.05},gr:{value:0},nite:{value:0},seed:{value:0},lt:{value:null},lm:{value:null},ks:{value:0},km:{value:0},sd:{value:V3()},md:{value:V3()},nb:{value:new THREE.Color()},gl:{value:new THREE.Color()},ns:{value:1},hor:{value:new THREE.Color()}};
@@ -69,7 +69,9 @@ export class Fokus{
           for(int i=0;i<N;i++){ float r=sqrt((float(i)+.5)/float(N))*c; g+=2.39996323; vec2 q=v+vec2(cos(g),sin(g))*r*px; float zq=dep(q),cq=coc(zq); if(zq>z) cq=min(cq,c*1.6); float w=smoothstep(r-.8,r+.8,cq); s+=mix(s/t,amb(q),w); t+=1.; } s/=t; }
         s+=texture2D(tB,v).rgb*bl; vec2 e=v-.5; s*=1.-dot(e,e)*(.35+.5*gr);
         gl_FragColor=vec4(s,1.);
-        #include <tonemapping_fragment>
+        #ifdef TONE_MAPPING
+        { vec3 h=gl_FragColor.rgb; gl_FragColor.rgb=mix(toneMapping(h),NeutralToneMapping(h*1.08),.5); }
+        #endif
         vec3 o=gl_FragColor.rgb; if(gr>0.){ float l=dot(o,vec3(.25,.6,.15)); vec3 dn=mix(vec3(.96,1.,1.05),vec3(.86,1.,1.18),nite),up=vec3(1.05,1.,.93); vec3 g=o*mix(dn,up,smoothstep(.03,.55,l)); g=mix(vec3(dot(g,vec3(.25,.6,.15))),g,1.1); g=mix(g,g*g*(3.-2.*g),.22); o=mix(o,g,gr); }
         o+=(fract(sin(dot(gl_FragCoord.xy+seed,vec2(12.9898,78.233)))*43758.5453)-.5)*(.004+.002*gr);
         gl_FragColor.rgb=max(o,0.);

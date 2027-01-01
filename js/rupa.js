@@ -4,6 +4,7 @@ import { tex } from './world.js';
 import { rng } from './route.js';
 import { pasang, relief } from './pbr.js';
 import { gbr } from './flora.js';
+import { kusamkan } from './rumah.js';
 const C=c=>new THREE.Color(c);
 // jenis: [petak u (m), petak v (m), kasar, logam]. Tiap tekstur 4x4 petak kecuali disebut lain
 export const JENIS={ kaca:[12,16,.22,.55], pita:[14,15.6,.6,.1], sirip:[12,15.6,.55,.15], kisi:[14,14.4,.8,0], lubang:[15,14,.85,0], balkon:[16,12.8,.85,0], mal:[24,18,.7,0], ruko:[8.4,7.2,.85,0], deko:[14,15.2,.8,0], bali:[7.2,3.6,.95,0], bata:[14,14,.9,0], tirai:[12,24,.3,.4] };
@@ -33,7 +34,7 @@ function draw(k,em){ return tex(PX,PX,c=>{ c.scale(PX/256,PX/256); const r=rng(K
   if(k==='bata') G(4,(x,y,s)=>{ if(!em) for(let q=0;q<10;q++) R(`rgba(70,25,10,${.05+r()*.09})`,x,y+q*6.4,s,1.4); if(em) return R(lit(),x+15,y+14,34,34); R('#f0ebdf',x+11,y+10,42,42); win(x+15,y+14,34,34); R('#f0ebdf',x+31,y+14,2.5,34); });
  }); }
 let MT; const mats=()=>MT||(MT=Object.fromEntries(KEYS.map(k=>[k,FOTO[k]?{map:gbr('f_'+k,{dir:'fasad',ulang:1}),em:gbr('f_'+k+'_e',{dir:'fasad',ulang:1}),nr:gbr('f_'+k+'_n',{dir:'fasad',ulang:1,srgb:0})}:(m=>({map:m,em:draw(k,1),nr:relief(m,{dinding:Math.max(.55,JENIS[k][2])})}))(draw(k,0))])));
-export function rupaMat(W){ const t=mats(),o={}; W.m.rupa=[]; for(const k of KEYS){ const [,,ro,me]=JENIS[k]; const m=new THREE.MeshStandardMaterial({map:t[k].map,emissiveMap:t[k].em,emissive:'#fff',emissiveIntensity:0,vertexColors:true,roughness:1,metalness:me,emissiveMap:t[k].em,envMapIntensity:k==='kaca'||k==='tirai'?1.2:.95}); pasang(m,t[k].nr,{kaca:1,skala:1}); kotor(m,JENIS[k][1],{kaca:.45,tirai:.45,ruko:1.15,deko:.6,mal:.75,bali:.8}[k]||.85); if(k==='kaca'||k==='tirai') m.color.setScalar(1.75); o[k]=m; W.m.fac.push(m); W.m.rupa.push(m); } return o; }
+export function rupaMat(W){ const t=mats(),o={}; W.m.rupa=[]; for(const k of KEYS){ const [,,ro,me]=JENIS[k]; const m=new THREE.MeshStandardMaterial({map:t[k].map,emissiveMap:t[k].em,emissive:'#fff',emissiveIntensity:0,vertexColors:true,roughness:1,metalness:me,emissiveMap:t[k].em,envMapIntensity:k==='kaca'||k==='tirai'?1.2:.95}); pasang(m,t[k].nr,{kaca:1,skala:1}); kotor(m,JENIS[k][1],{kaca:.45,tirai:.45,ruko:1.15,deko:.6,mal:.75,bali:.8}[k]||.85); if(W.q&&({ruko:1,lubang:0,deko:.35})[k]&&!FOTO[k]) kusamkan(m,{ruko:.8,deko:.3}[k]); if(k==='kaca'||k==='tirai') m.color.setScalar(1.75); o[k]=m; W.m.fac.push(m); W.m.rupa.push(m); } return o; }
 
 // biru, hijau, abu, perunggu, gelap, terang
 const K={b:'#a3adb3',h:'#93a59f',a:'#a9b4bb',p:'#a98d6c',g:'#59697a',t:'#cfe0ea',tb:'#8b9ba8'};
