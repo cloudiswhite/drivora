@@ -5,7 +5,7 @@ import { merge, box, cyl } from './carmesh.js';
 import { motorParkir } from './motor.js';
 import { rng } from './route.js';
 import { adaFlora, tanamCampur, pagarHidup } from './flora.js';
-const C=c=>new THREE.Color(c), hyp=Math.hypot, lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v, PI=Math.PI;
+const C=c=>new THREE.Color(c), hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v, PI=Math.PI;
 
 export function* detail(W,FW,clear){ const R=W.R,th=R.theme,vc=W.m.vc,q=W.q,r=rng(W.zid*31+7),alam=th==='ubud'||th==='puncak',far=W.far*.42,B2=(k,f)=>W.bahan(k,f);
   // ---- gedung

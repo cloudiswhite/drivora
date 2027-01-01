@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { merge, box, cyl } from './carmesh.js';
 import { Builder } from './world.js';
 import { monas, selamatDatang, tuguJogja, sorotan } from './hias.js';
-const C=c=>new THREE.Color(c), hyp=Math.hypot, TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const C=c=>new THREE.Color(c), hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const BC=['#a3271f','#1d6b46','#1f4e8c','#b5790c','#5a2f6e','#26282b','#0f6f77','#b8451a'];
 
 // Papan nama dikelompokkan per petak; tekstur hurufnya baru dibuat saat petak itu dekat dan dibuang saat jauh.

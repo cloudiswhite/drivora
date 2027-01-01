@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { adaFlora, pagarHidup } from './flora.js';
 import { Builder, tex } from './world.js';
 import { merge, box, cyl } from './carmesh.js';
-const C=c=>new THREE.Color(c), hyp=Math.hypot, lerp=(a,b,t)=>a+(b-a)*t;
+const C=c=>new THREE.Color(c), hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), lerp=(a,b,t)=>a+(b-a)*t;
 
 // badan jalan layang: ramp berdinding, gelagar, pagar beton, dan tiang
 export function layang(W){ const R=W.R; if(!R.upz.length) return; const T=W.tiles(),con=C('#b3b0a7'),wal=C('#a29e94'),dk=C('#77756f'),rail=C('#d9d7cf'),st=[];

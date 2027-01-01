@@ -1,7 +1,13 @@
 // Model mobil hasil Blender: bodi, kaca, lampu, velg, interior. Bayangan halus (AO) dihitung dengan Cycles dan disimpan di tiap titik.
 import * as THREE from 'three';
 let LALU=null; const HERO={},WAIT={};
-async function ambil(u){ const r=await fetch(u); if(!r.ok) throw Error(u+' '+r.status); const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true); return {H:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}; }
+// Berkas mobil di-gzip setelah tiap bagiannya disusun per byte dan diselisihkan (alat: ringkas.py). Hasil bukanya sama persis dengan aslinya; berkas lama yang belum ringkas tetap bisa dibaca.
+async function buka(b){ if(new Uint8Array(b,0,2).join()!=='31,139') return b; if(typeof DecompressionStream==='function') try{ return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }catch(e){ console.warn('gzip',e); } return (await import('./gunzip.js')).gunzip(new Uint8Array(b)).buffer; }
+const bagian=(h,L)=>{ if(h&&typeof h==='object'){ if('o' in h&&'n' in h&&'i' in h) L.push(h); else for(const k in h) bagian(h[k],L); } return L; };
+export function susun(b,o0,H){ const X=new Uint8Array(b); for(const h of bagian(H,[])){ const N=h.n,o=o0+h.o,M=N*4,m=h.i,w=h.w,S=X.slice(o,o+N*16+m*w),q=new Uint16Array(b,o,M); for(let k=0;k<4;k++){ let v=0; for(let i=0,a=k*N;i<N;i++,a++){ const z=S[a]|S[M+a]<<8; v+=(z>>>1)^-(z&1); q[i*4+k]=v; } }
+    for(let t=0;t<2;t++) for(let k=0;k<4;k++){ let v=0; for(let i=0,a=M*(2+t)+k*N,p=o+M*(2+t)+k;i<N;i++,a++,p+=4) X[p]=v=v+S[a]&255; }
+    const I=w===2?new Uint16Array(b,o+N*16,m):new Uint32Array(b,o+N*16,m),a=N*16; let v=0; if(w===2) for(let i=0;i<m;i++){ const z=S[a+i]|S[a+m+i]<<8; I[i]=v+=(z>>>1)^-(z&1); } else for(let i=0;i<m;i++){ const z=(S[a+i]|S[a+m+i]<<8|S[a+2*m+i]<<16|S[a+3*m+i]<<24)>>>0; I[i]=v+=(z>>>1)^-(z&1); } } }
+async function ambil(u){ const r=await fetch(u); if(!r.ok) throw Error(u+' '+r.status); const b=await buka(await r.arrayBuffer()),n0=new DataView(b).getUint32(0,true),n=n0&0x7fffffff,H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))); if(n0>>>31) susun(b,4+n,H); return {H,b,o:4+n}; }
 function geo(D,h){ const g=new THREE.BufferGeometry(),q=new Uint16Array(D.b,D.o+h.o,h.n*4),p=new Float32Array(h.n*3); for(let i=0;i<h.n;i++) for(let k=0;k<3;k++) p[i*3+k]=h.lo[k]+q[i*4+k]*h.s; let o=D.o+h.o+h.n*8;
   g.setAttribute('position',new THREE.BufferAttribute(p,3)); g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setIndex(new THREE.BufferAttribute(h.w===2?new Uint16Array(D.b,o,h.i):new Uint32Array(D.b,o,h.i),1)); return g; }
 // Arah permukaan cat dirata-ratakan dengan titik di sekitarnya (r meter) yang menghadap searah, supaya pantulan mengalir mulus melintasi
@@ -15,7 +21,7 @@ export function haluskan(g,r,batas=.72,kali=1,dorong=0){ const P=g.attributes.po
 const semua=(D,o)=>Object.fromEntries(Object.entries(o).map(([k,h])=>[k,geo(D,h)]));
 export const siap=()=>!!LALU;
 const isiLalu=D=>{ for(const id in D.H){ const {H,L}=D.H[id]; const b=semua(D,H.b),j=semua(D,L); haluskan(b.paint,.16,.70,2); if(b.vc) haluskan(b.vc,.05,.80,1,.006); if(b.glass) haluskan(b.glass,.14,.80,1,.003); haluskan(j.paint,.34,.62,1); LALU[id]={b,w:semua(D,H.w),L:j,plate:H.plate,zf:H.zf,zr:H.zr}; } };
-export async function muatLalu(){ if(LALU) return; const D=await ambil('mobil/lalu.bin'); LALU={}; isiLalu(D); }
+let LP; export function muatLalu(){ return LP||(LP=ambil('mobil/lalu.bin').then(D=>{ LALU={}; isiLalu(D); }).catch(e=>{ LP=null; throw e; })); }
 // model sedang mobil yang tidak dipakai lalu lintas baru diunduh saat mobilnya dipilih
 const SD={}; export function muatSedang(id){ if(!LALU||LALU[id]) return Promise.resolve(); return SD[id]||(SD[id]=ambil(`mobil/s_${id}.bin`).then(isiLalu).catch(e=>{ delete SD[id]; throw e; })); }
 export const lalu=id=>LALU?.[id], hero=id=>HERO[id];

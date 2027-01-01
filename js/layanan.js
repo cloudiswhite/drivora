@@ -1,7 +1,7 @@
 // SPBU, bengkel, dan tambal ban: letak, denah, tinggi lantai, harga, dan data mobil (tangki, tekanan ban, oktan). Tanpa three.js.
 // Sumbu setempat tiap tempat: u sejajar jalan, v masuk menjauhi jalan (v=0 tepi aspal).
 import { LAYANAN } from './layanan-data.js';
-const clamp=(v,a,b)=>v<a?a:v>b?b:v, hyp=Math.hypot, lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), lerp=(a,b,t)=>a+(b-a)*t;
 
 // harga per liter, 1 Januari 2027. ron: angka oktan, cn: angka setana (diesel)
 export const TGL_HARGA='1 Januari 2027';

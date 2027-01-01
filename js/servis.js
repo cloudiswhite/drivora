@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { MEREK, LISTRIK, LAYANAN_CAS, ANGIN, TAMBAL, TGL_HARGA, dataMobil, akibatBan, dunia, lokal, lantai, situs } from './layanan.js';
 import { WARNA_BBM } from './layanan3d.js';
-const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID'),des=(n,d=1)=>n.toFixed(d).replace('.',','),POS=['Depan kiri','Depan kanan','Belakang kiri','Belakang kanan'];
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID'),des=(n,d=1)=>n.toFixed(d).replace('.',','),POS=['Depan kiri','Depan kanan','Belakang kiri','Belakang kanan'];
 export const BOROS=[[10,'Cepat habis'],[1,'Seperti asli'],[0,'Tidak habis']];
 // o: cfg, st, save, V(), car(), R(), W(), say, snd, touch, navTo(g,nama,sv), perbaiki(), taruh(x,z), lepas()
 export class Servis{

@@ -5,7 +5,7 @@ import { tx } from './pbr.js';
 import { gbr, PETAK, BARIS, arahPetak } from './flora.js';
 import { noise, rng } from './route.js';
 import { detik } from './hias.js';
-const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v,hal=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
+const hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),clamp=(v,a,b)=>v<a?a:v>b?b:v,hal=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); };
 const luas=p=>{ let s=0; for(let i=0,j=p.length-2;i<p.length;j=i,i+=2) s+=p[j]*p[i+1]-p[i]*p[j+1]; return Math.abs(s)/200; },kel=p=>{ let s=0; for(let i=0,j=p.length-2;i<p.length;j=i,i+=2) s+=hyp(p[i]-p[j],p[i+1]-p[j+1]); return s/10; };
 
 // peta tutupan: R rumput (128 = lantai hutan), G teh, B air, A sawah; dipakai bersama oleh tanah, rumput, dan kebun teh

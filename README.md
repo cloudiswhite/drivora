@@ -137,6 +137,14 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Denahnya dari OpenStreetMap. Bentuk dan warna mengikuti foto Wikimedia Commons: "Sudirman railway station", "Stasiun BNI City Outside", "DJI 0420 - Jakarta", dan "Pemandangan Stasiun Sudirman dan Stasiun LRT Dukuh Atas". Foto itu hanya dilihat sebagai acuan dan tidak ikut dimuat di game.
 - Yang masih perkiraan: gambar mural di terowongan Kendal, undakan taman, kanopi pintu MRT, tinggi jembatan JPM, dan bagian dalam stasiun.
 
+## Pemuatan dan beban
+
+- Berkas `mobil/*.bin` diringkas tanpa kehilangan data (78 MB menjadi 31 MB). `js/mobil3d.js` membukanya kembali ke isi yang sama persis; browser lama memakai `js/gunzip.js`. Berkas `.bin` lama masih terbaca. Mobil baru bisa diringkas dengan `ringkas.py <folder mobil>`.
+- `js/mobil3d.js` dan isi folder `mobil/` harus diunggah bersama, karena versi lama `mobil3d.js` tidak bisa membaca berkas yang sudah diringkas.
+- Peta, rumah tambahan, mobil, dan kode diunduh bersamaan. Gambar permukaan diunduh selagi kota dibangun. Semua bahan disiapkan sebelum tombol Mulai aktif.
+- Urutan gambar: mobil, gedung, tanaman, jalan, tanah, lalu langit (`urutan()` di `js/sinema.js`). Yang tertutup tidak ikut dihitung.
+- Gedung jauh digabung per petak 1,5 km (`cakrawala()` di `js/zona.js`).
+
 ## Sumber dan lisensi
 
 - Data peta © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL, diolah [Overture Maps](https://overturemaps.org), dengan bangunan dari Google Open Buildings dan Microsoft. Atribusi ini wajib tetap ada, juga di dalam game.

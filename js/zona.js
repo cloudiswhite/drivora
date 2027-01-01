@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from './world.js';
 import { Signs } from './tengara.js';
-const hyp=Math.hypot, S0=300; // sisi zona, meter
+const hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), S0=300; // sisi zona, meter
 export const RADIUS=[300,450,620];
 
 // membagi isi peta ke zona menurut letaknya
@@ -51,4 +51,6 @@ export class Zona{
 
 // cakrawala: kotak ringan untuk gedung menengah dan tinggi, terlihat hanya selama zonanya belum dibangun
 export function cakrawala(W){ const R=W.R,D=['#d8d4ca','#cfd3d4','#dcd0ba','#c9d1cb','#a9b4bb'].map(c=>new THREE.Color(c)),fac=W.m.fac; const mt=W.bahan('cakrawala',()=>{ const m=fac[1].clone(); m.vertexColors=true; fac.push(m); return m; });
-  for(const q of W.zona.L){ const b=new Builder(); for(const B of q.B){ if(B.sk||B.h<13||B.house||B.mn>3&&B.h<40) continue; const y=R.grid((B.a+B.b)/2,(B.c+B.d)/2),p=B.p,n=p.length,c=D[B.i%5],o=[]; for(let i=0;i<n;i++){ const a=p[i],e=p[(i+1)%n],l=hyp(e[0]-a[0],e[1]-a[1]); if(l<3) continue; const u=Math.max(1,Math.round(l/13)); b.quad(b.v(e[0],y-2,e[1],0,0,c),b.v(a[0],y-2,a[1],u,0,c),b.v(a[0],y+B.h,a[1],u,B.h/13.2,c),b.v(e[0],y+B.h,e[1],0,B.h/13.2,c)); } } if(b.i.length){ const m=q.cak=new THREE.Mesh(b.geo(),mt); W.scene.add(m); } } }
+  // beberapa zona digabung dalam satu petak besar: satu panggilan gambar untuk banyak zona, dan hanya zona yang terlihat yang masuk daftar segitiga
+  const P=new Map(); for(const q of W.zona.L){ const k=Math.floor(q.kx/1500)+','+Math.floor(q.kz/1500),e=P.get(k)||P.set(k,{b:new Builder(),B:[]}).get(k),b=e.b,i0=b.i.length; for(const B of q.B){ if(B.sk||B.h<13||B.house||B.mn>3&&B.h<40) continue; const y=R.grid((B.a+B.b)/2,(B.c+B.d)/2),p=B.p,n=p.length,c=D[B.i%5],o=[]; for(let i=0;i<n;i++){ const a=p[i],e=p[(i+1)%n],l=hyp(e[0]-a[0],e[1]-a[1]); if(l<3) continue; const u=Math.max(1,Math.round(l/13)); b.quad(b.v(e[0],y-2,e[1],0,0,c),b.v(a[0],y-2,a[1],u,0,c),b.v(a[0],y+B.h,a[1],u,B.h/13.2,c),b.v(e[0],y+B.h,e[1],0,B.h/13.2,c)); } } if(b.i.length>i0) e.B.push(q.cak={a:i0,z:b.i.length,v:true,e,set visible(v){ if(v!==this.v){ this.v=v; e.ubah?.(); } },get visible(){ return this.v; }}); }
+  for(const e of P.values()) if(e.b.i.length){ const g=e.b.geo(),I=g.index.array,asal=I.slice(),m=new THREE.Mesh(g,mt); W.scene.add(m); g.index.onUploadCallback=()=>{}; g.computeBoundingSphere(); e.ubah=()=>{ let n=0; for(const c of e.B) if(c.v){ I.set(asal.subarray(c.a,c.z),n); n+=c.z-c.a; } g.index.needsUpdate=true; g.setDrawRange(0,n); m.visible=n>0; }; e.b=null; } }

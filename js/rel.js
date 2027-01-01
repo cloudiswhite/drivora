@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Builder, tex } from './world.js';
 import { merge, box, cyl } from './carmesh.js';
 import { rng } from './route.js';
-const C=c=>new THREE.Color(c), hyp=Math.hypot, lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const C=c=>new THREE.Color(c), hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 // ---- data: dipanggil sekali oleh CityMap
 export function dataRel(R,D){ R.rel=[]; R.palang=[]; R.ka=[]; R.sta=[]; R.lintas=[]; if(!D.rel?.length) return;

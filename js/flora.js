@@ -2,7 +2,7 @@
 // Bahan dipanggang lebih dulu (lihat flora-skrip/): kartu gugus daun untuk jarak dekat, gambar delapan arah untuk jarak jauh.
 import * as THREE from 'three';
 import { noise } from './route.js';
-const TL=new THREE.TextureLoader(),X={},TAU=Math.PI*2,hyp=Math.hypot,V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const TL=new THREE.TextureLoader(),X={},TAU=Math.PI*2,hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 let D=null; export const angin={value:0};
 export async function muatFlora(){ if(D) return; try{ const r=await fetch('flora/pohon.json'); if(r.ok) D=await r.json(); }catch(e){ console.warn('flora',e); } }
 export const adaFlora=()=>!!D;

@@ -6,7 +6,7 @@ import { Builder, tex } from './world.js';
 import { merge, box, cyl } from './carmesh.js';
 import { rng } from './route.js';
 import { JPM, POLA } from './dukuhatas-data.js';
-const C=c=>new THREE.Color(c),hyp=Math.hypot,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const C=c=>new THREE.Color(c),hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 const garis=(p,x,z)=>{ let b=1e9; for(let i=0;i<p.length-1;i++){ const ax=p[i][0],az=p[i][1],dx=p[i+1][0]-ax,dz=p[i+1][1]-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1); b=Math.min(b,hyp(x-ax-dx*t,z-az-dz*t)); } return b; };
 // titik sepanjang garis tiap `st` meter: [x,z,tx,tz,s]

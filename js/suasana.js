@@ -1,7 +1,7 @@
 // Suasana di sekitar mobil: lalu lintas, orang, hewan, cuaca, air, kereta, pedagang. Kota, angin, hujan, air, burung, jangkrik,
 // guruh, dan keramaian memakai rekaman asli di folder suara/ (bila gagal dimuat, dipakai suara sintetis). Sisanya sintesis.
 import { biq, acak, potong, WATAK, watak, KNALPOT, HEADER } from './bunyi-mesin.js';
-const TAU=Math.PI*2,SR=24000,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot;
+const TAU=Math.PI*2,SR=24000,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c);
 const buat=(d,f)=>{ const o=new Float32Array(Math.round(d*SR)); f(o); let p=0; for(const v of o) p=Math.max(p,Math.abs(v)); if(p) for(let i=0;i<o.length;i++) o[i]*=.9/p; return o; };
 const nada=(o,t0,d,f0,f1,g,env=x=>Math.sin(Math.PI*x),h=[1])=>{ const a=Math.round(t0*SR),n=Math.round(d*SR); let ph=0; for(let i=0;i<n;i++){ const x=i/n; ph+=(typeof f0==='function'?f0(x):lerp(f0,f1,x))/SR*TAU; let v=0; for(let k=0;k<h.length;k++) v+=h[k]*Math.sin(ph*(k+1)); if(a+i<o.length) o[a+i]+=v*g*env(x); } };
 const denting=(o,t0,d,L,g)=>{ const a=Math.round(t0*SR),n=Math.min(o.length-a,Math.round(d*SR)); for(const [f,w,q] of L) for(let i=0;i<n;i++) o[a+i]+=Math.sin(TAU*f*i/SR)*w*g*Math.exp(-i/SR*q)*Math.min(1,i/40); };

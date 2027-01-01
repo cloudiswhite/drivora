@@ -8,7 +8,7 @@ import { pasang, buang, bersih, teknis } from './modif.js';
 import { obb } from './fx.js';
 import { Rusak, sahRusak } from './rusak.js';
 import { KamarClaude, KamarWeb, kodeSah } from './kamar.js';
-const clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,r=(v,n)=>Math.round(v*n)/n,$=i=>document.getElementById(i);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),num=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,r=(v,n)=>Math.round(v*n)/n,$=i=>document.getElementById(i);
 const TUNDA=150,WARNA=['#ffc917','#6fd3ff','#ff9d7a','#9be28a','#e3a8ff','#ffd8a0','#8fb4ff','#ff9fc4'];
 export const CEPAT=['Halo!','Ayo jalan bareng','Tunggu, saya ke sana','Ikuti saya','Duluan saja','Hati-hati','Maaf','Terima kasih'];
 // buang huruf kendali, pembalik arah, dan huruf tak terlihat; rapikan spasi

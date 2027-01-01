@@ -3,7 +3,7 @@
 // A dan B bagian depan memakai rata-rata uji tabrak sedan, SUV, dan pikap (J.S. Held); sisi, belakang, dan atap adalah perkiraan yang lebih lunak.
 // Tiap penyok disimpan sebagai angka pendek dalam koordinat mobil, jadi pemain lain dapat menggambar kerusakan yang sama.
 import * as THREE from 'three';
-const clamp=(v,a,b)=>v<a?a:v>b?b:v,hal=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); },hyp=Math.hypot,r3=(v,n=100)=>Math.round(v*n)/n;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,hal=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); },hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c),r3=(v,n=100)=>Math.round(v*n)/n;
 const KAKU=c=>c.mass>3500?[1.25e5,1.9e6]:/suv/.test(c.shape)?[1.02e5,1.53e6]:/pickup|van/.test(c.shape)?[8.5e4,1.15e6]:[7.4e4,1.09e6];
 const SISI={depan:[1,1,.95],belakang:[.8,.5,.85],kiri:[.34,.42,.42],kanan:[.34,.42,.42],atap:[.30,.35,.30]}; // pengali A, pengali B, penyok maksimum
 export const sisi=(c,p,n)=>n[1]<-.7?'atap':Math.abs(n[2])*1.15>Math.abs(n[0])?(n[2]>0?'depan':'belakang'):n[0]>0?'kiri':'kanan';

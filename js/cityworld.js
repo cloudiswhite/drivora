@@ -17,7 +17,7 @@ import { detail } from './detail.js';
 import { kota } from './kota.js';
 import { adaFlora, tanam, tanamCampur, pagarHidup, KebunTeh, Rumput, Hutan, angin } from './flora.js';
 import { Tutup, bahanTanah, medan } from './tanah.js';
-const C=c=>new THREE.Color(c), TAU=Math.PI*2, hyp=Math.hypot, lerp=(a,b,t)=>a+(b-a)*t;
+const C=c=>new THREE.Color(c), TAU=Math.PI*2, hyp=(a,b,c=0)=>Math.sqrt(a*a+b*b+c*c), lerp=(a,b,t)=>a+(b-a)*t;
 export const PCOL=['#d8dadb','#1b1d20','#8f969b','#f0f0ec','#7b1d1b','#23405f','#c9c3b4','#3f4a44','#b9bdc1'];
 let X; const xt=()=>X||(X={
   arch:tex(256,256,c=>{ c.fillStyle='#f3f0e8'; c.fillRect(0,0,256,256); const r=rng(8); for(let i=0;i<400;i++){ c.fillStyle=`rgba(120,110,95,${r()*.05})`; c.fillRect(r()*256,r()*256,20,3); } c.fillStyle='#d6d0c0'; c.fillRect(0,0,256,14); c.fillStyle='#c4bdab'; c.fillRect(0,14,256,4); c.fillStyle='#8f8a7e'; c.fillRect(0,242,256,14); for(let i=0;i<2;i++){ const X=i*128+64,A=(w,t,f)=>{ c.fillStyle=f; c.beginPath(); c.moveTo(X-w,232); c.lineTo(X-w,t+w); c.arc(X,t+w,w,Math.PI,0); c.lineTo(X+w,232); c.fill(); }; A(42,44,'#dcd6c6'); A(35,52,'#34424b'); c.fillStyle='rgba(190,215,230,.22)'; c.fillRect(X-35,90,35,142); c.fillStyle='#ece7da'; c.fillRect(X-2,52,4,180); c.fillRect(X-35,96,70,4); c.fillRect(X-35,160,70,4); c.fillStyle='#e4decf'; c.fillRect(i*128-7,18,14,224); c.fillRect(249,18,7,224); } }),
