@@ -99,3 +99,5 @@ dl{margin:0;display:grid;gap:4px}dl div{display:flex;justify-content:space-betwe
 @media(max-height:460px){.touch #rear{width:24vw}.touch #hud:has(#servis:not([hidden])) #rear{left:auto;right:calc(var(--r) + 100px);top:calc(var(--t) + 50px);transform:none}}
 @media(max-width:700px) and (orientation:portrait){#info p{max-width:calc(100vw - var(--l) - var(--r) - 174px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.touch #hud:has(#servis:not([hidden])) :is(#info,#map){visibility:hidden}}
 #servis dd{flex:none}
+#bki section{border-radius:12px;padding:4px 8px 8px;margin:0 -8px;transition:background .2s}#bki section.pilih{background:#ffc91721;box-shadow:inset 3px 0 0 var(--yel)}#bki section h2{cursor:pointer}
+@media (max-width:700px),(max-height:700px){#bkt{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#bkt button{flex:none;white-space:nowrap}}

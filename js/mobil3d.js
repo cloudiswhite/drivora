@@ -9,7 +9,7 @@ export function susun(b,o0,H){ const X=new Uint8Array(b); for(const h of bagian(
     const I=w===2?new Uint16Array(b,o+N*16,m):new Uint32Array(b,o+N*16,m),a=N*16; let v=0; if(w===2) for(let i=0;i<m;i++){ const z=S[a+i]|S[a+m+i]<<8; I[i]=v+=(z>>>1)^-(z&1); } else for(let i=0;i<m;i++){ const z=(S[a+i]|S[a+m+i]<<8|S[a+2*m+i]<<16|S[a+3*m+i]<<24)>>>0; I[i]=v+=(z>>>1)^-(z&1); } } }
 async function ambil(u){ const r=await fetch(u); if(!r.ok) throw Error(u+' '+r.status); const b=await buka(await r.arrayBuffer()),n0=new DataView(b).getUint32(0,true),n=n0&0x7fffffff,H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))); if(n0>>>31) susun(b,4+n,H); return {H,b,o:4+n}; }
 function geo(D,h){ const g=new THREE.BufferGeometry(),q=new Uint16Array(D.b,D.o+h.o,h.n*4),p=new Float32Array(h.n*3); for(let i=0;i<h.n;i++) for(let k=0;k<3;k++) p[i*3+k]=h.lo[k]+q[i*4+k]*h.s; let o=D.o+h.o+h.n*8;
-  g.setAttribute('position',new THREE.BufferAttribute(p,3)); g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setIndex(new THREE.BufferAttribute(h.w===2?new Uint16Array(D.b,o,h.i):new Uint32Array(D.b,o,h.i),1)); return g; }
+  g.setAttribute('position',new THREE.BufferAttribute(p,3)); const N8=new Int8Array(D.b,o,h.n*4); if(D.n12){ /* empat bit tambahan tiap sumbu disimpan di kolom keempat letak: pantulan mengalir tanpa belang */ const N=new Int16Array(h.n*4); for(let i=0;i<h.n;i++){ const w=q[i*4+3]; for(let k=0;k<3;k++) N[i*4+k]=Math.max(-32767,Math.min(32767,(N8[i*4+k]*16+((w>>k*4)&15)-8)*16.126)); } g.setAttribute('normal',new THREE.BufferAttribute(N,4,true)); } else g.setAttribute('normal',new THREE.BufferAttribute(N8,4,true)); o+=h.n*4; g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(D.b,o,h.n*4),4,true)); o+=h.n*4; g.setIndex(new THREE.BufferAttribute(h.w===2?new Uint16Array(D.b,o,h.i):new Uint32Array(D.b,o,h.i),1)); return g; }
 // Arah permukaan cat dirata-ratakan dengan titik di sekitarnya (r meter) yang menghadap searah, supaya pantulan mengalir mulus melintasi
 // segitiga, celah pintu, dan tepi potongan. Lekuk tajam dan sisi dalam panel tidak ikut dirata-ratakan. dorong = geser keluar (m).
 export function haluskan(g,r,batas=.72,kali=1,dorong=0){ const P=g.attributes.position.array,A=g.attributes.normal.array,n=P.length/3,I=g.index.array,W=new Float32Array(n),K=new Map(); let N=new Float32Array(n*3);
@@ -20,12 +20,14 @@ export function haluskan(g,r,batas=.72,kali=1,dorong=0){ const P=g.attributes.po
   const Q=new Int16Array(n*4); for(let i=0;i<n;i++) for(let j=0;j<3;j++){ Q[i*4+j]=Math.round(N[i*3+j]*32767); if(dorong) P[i*3+j]+=N[i*3+j]*dorong; } g.setAttribute('normal',new THREE.BufferAttribute(Q,4,true)); return g; }
 const semua=(D,o)=>Object.fromEntries(Object.entries(o).map(([k,h])=>[k,geo(D,h)]));
 export const siap=()=>!!LALU;
-const isiLalu=D=>{ for(const id in D.H){ const {H,L}=D.H[id]; const b=semua(D,H.b),j=semua(D,L); haluskan(b.paint,.16,.70,2); if(b.vc) haluskan(b.vc,.05,.80,1,.006); if(b.glass) haluskan(b.glass,.14,.80,1,.003); haluskan(j.paint,.34,.62,1); LALU[id]={b,w:semua(D,H.w),L:j,plate:H.plate,zf:H.zf,zr:H.zr}; } };
+const isiLalu=D=>{ for(const id in D.H){ const {H,L}=D.H[id]; D.n12=H.n12; const b=semua(D,H.b),j=semua(D,L); haluskan(b.paint,H.n12?.07:.16,H.n12?.90:.70,H.n12?1:2); if(b.vc) haluskan(b.vc,.05,.80,1,.006); if(b.glass) haluskan(b.glass,.14,.80,1,.003); haluskan(j.paint,.34,.62,1); LALU[id]={b,w:semua(D,H.w),L:j,plate:H.plate,zf:H.zf,zr:H.zr}; } };
 let LP; export function muatLalu(){ return LP||(LP=ambil('mobil/lalu.bin').then(D=>{ LALU={}; isiLalu(D); }).catch(e=>{ LP=null; throw e; })); }
 // model sedang mobil yang tidak dipakai lalu lintas baru diunduh saat mobilnya dipilih
 const SD={}; export function muatSedang(id){ if(!LALU||LALU[id]) return Promise.resolve(); return SD[id]||(SD[id]=ambil(`mobil/s_${id}.bin`).then(isiLalu).catch(e=>{ delete SD[id]; throw e; })); }
 export const lalu=id=>LALU?.[id], hero=id=>HERO[id];
-export function muatHero(id){ return WAIT[id]||(WAIT[id]=ambil(`mobil/${id}.bin`).then(D=>{ const b=semua(D,D.H.b); haluskan(b.paint,.085,.72,2); if(b.glass) haluskan(b.glass,.07,.85,1); return HERO[id]={b,w:semua(D,D.H.w),plate:D.H.plate,zf:D.H.zf,zr:D.H.zr}; }).catch(e=>{ delete WAIT[id]; throw e; })); }
+export function muatHero(id){ return WAIT[id]||(WAIT[id]=ambil(`mobil/${id}.bin`).then(D=>{ D.n12=D.H.n12; const b=semua(D,D.H.b); if(!D.n12) haluskan(b.paint,.085,.72,2); if(b.glass) haluskan(b.glass,.07,.85,1); return HERO[id]={b,m:D.H.m?semua(D,D.H.m):{},ruang:D.H.ruang,w:semua(D,D.H.w),plate:D.H.plate,zf:D.H.zf,zr:D.H.zr}; }).catch(e=>{ delete WAIT[id]; throw e; })); }
+// wajah lain (generasi lama, facelift, sport) diunduh saat pertama kali dipilih
+const MUKA={},MW={}; export const muka=(id,k)=>MUKA[id]?.[k]; export function muatMuka(id){ return MW[id]||(MW[id]=ambil(`mobil/m_${id}.bin`).then(D=>{ D.n12=D.H.n12; const o={}; for(const k in D.H) if(k!=='n12') o[k]=semua(D,D.H[k]); return MUKA[id]=o; }).catch(e=>{ delete MW[id]; throw e; })); }
 // gabungkan beberapa geometri (dengan matriks) menjadi satu, warna tetap byte
 export function gabung(L){ let n=0,m=0; for(const [g] of L){ n+=g.attributes.position.count; m+=g.index.count; } const P=new Float32Array(n*3),N=new Int16Array(n*4),C=new Uint8Array(n*4),I=n<65536?new Uint16Array(m):new Uint32Array(m),v=new THREE.Vector3(),nm=new THREE.Matrix3(); let o=0,q=0;
   for(const [g,M,col] of L){ const a=g.attributes,c=a.position.count; if(M) nm.getNormalMatrix(M); for(let i=0;i<c;i++){ v.fromBufferAttribute(a.position,i); if(M) v.applyMatrix4(M); v.toArray(P,(o+i)*3); const na=a.normal.array,ks=na instanceof Int8Array?258:1; v.set(na[i*4]*ks,na[i*4+1]*ks,na[i*4+2]*ks); if(M) v.applyMatrix3(nm); N[(o+i)*4]=v.x;N[(o+i)*4+1]=v.y;N[(o+i)*4+2]=v.z; for(let k=0;k<4;k++) C[(o+i)*4+k]=col&&k<3?col[k]:a.color.array[i*4+k]; } const x=g.index.array; for(let i=0;i<x.length;i++) I[q+i]=x[i]+o; o+=c; q+=x.length; }
@@ -34,6 +36,16 @@ export function gabung(L){ let n=0,m=0; for(const [g] of L){ n+=g.attributes.pos
 export const RIG={RP:{value:[0,1,2].map(()=>new THREE.Vector3(0,0,9))},RC:{value:[0,1,2].map(()=>new THREE.Vector3())},RO:{value:new THREE.Vector3()},RK:{value:0}};
 export function aoMat(m,flake){ m.vertexColors=true; m.onBeforeCompile=s=>{ Object.assign(s.uniforms,RIG,m.userData.lalin?{RK:{value:0}}:{}); s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 RP[3],RC[3],RO; uniform float RK;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       if(RK>0.){ float w_=RK*smoothstep(3.6,2.9,distance(RO,geometryPosition)); for(int i=0;i<3;i++){ vec3 e_=RP[i]-geometryPosition; float d_=dot(e_,e_); e_/=sqrt(d_); reflectedLight.directDiffuse+=.32*diffuseColor.rgb*RC[i]*max(0.,dot(geometryNormal,e_)*.8+.2)/(1.+d_*.06)*w_; reflectedLight.directSpecular+=RC[i]*pow(max(dot(geometryNormal,normalize(e_+geometryViewDir)),0.),70.)*.16*w_*(1.-material.roughness*.6); } }`); 
+    if(flake){ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSr=position;'); s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vSr; float sh_(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+      float sn_(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(sh_(i),sh_(i+vec3(1,0,0)),f.x),mix(sh_(i+vec3(0,1,0)),sh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(sh_(i+vec3(0,0,1)),sh_(i+vec3(1,0,1)),f.x),mix(sh_(i+vec3(0,1,1)),sh_(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      { float jr_=length(vViewPosition); vec3 q_=floor(vSr*900.); float fk_=smoothstep(7.,1.5,jr_)*metalness; vec3 r_=vec3(sh_(q_),sh_(q_+7.),sh_(q_+13.))-.5; normal=normalize(normal+r_*.13*fk_); }`)
+      .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+      #ifdef USE_CLEARCOAT
+      { float jr_=length(vViewPosition); vec3 p_=vSr*190.; float a_=sn_(p_),k_=.010*smoothstep(6.,1.2,jr_); clearcoatNormal=normalize(clearcoatNormal+(vec3(sn_(p_+vec3(.7,0,0)),sn_(p_+vec3(0,.7,0)),sn_(p_+vec3(0,0,.7)))-a_)*k_); }
+      #endif`).replace('#include <color_fragment>',`#include <color_fragment>
+      { float tp_0=abs(dot(normalize(vNormal),normalize(vViewPosition))); diffuseColor.rgb*=mix(.58,1.06,smoothstep(.05,.85,tp_0)); }`); }
     s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
       { 
 #ifdef USE_COLOR_ALPHA
@@ -45,5 +57,9 @@ float ao_=1.;
       #ifdef USE_CLEARCOAT
       clearcoatSpecularIndirect*=so_*${flake?'1.85':'1.'};
       #endif
-      reflectedLight.directDiffuse*=mix(.55,1.,smoothstep(0.,.6,ao_)); }`); if(m.transparent) return; s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a=1.;\n#include <opaque_fragment>');
+      reflectedLight.directDiffuse*=mix(.55,1.,smoothstep(0.,.6,ao_)); float cl_=smoothstep(.22,.62,ao_); reflectedLight.directSpecular*=cl_; reflectedLight.indirectSpecular*=mix(.25,1.,cl_);
+      #ifdef USE_CLEARCOAT
+      clearcoatSpecularDirect*=cl_; clearcoatSpecularIndirect*=mix(.15,1.,cl_);
+      #endif
+      }`); if(m.transparent) return; s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a=1.;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey=()=>'ao'+(flake?1:0)+(m.transparent?1:0); return m; }

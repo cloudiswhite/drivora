@@ -85,19 +85,27 @@ Suasana di `js/suasana.js` mengikuti daerah, jam, cuaca, dan benda di sekitar mo
 
 ## Bengkel modifikasi
 
-Pilih mobil, lalu tekan **Modifikasi mobil**. Pilihan disimpan untuk setiap mobil di peramban.
+Pilih mobil, lalu tekan **Modifikasi mobil**. Pilihan disimpan untuk setiap mobil di peramban. Arahkan penunjuk ke satu bagian, atau ketuk judulnya, maka kamera mendekat dan bagian itu menyala kuning. Di tab **Mesin** kap mobil terbuka, dan pipa gas buang terlihat tembus bodi.
 
 | Bagian | Isi |
 | --- | --- |
-| Cat | warna bebas, enam lapisan, tujuh corak termasuk batik kawung dan karbon, kaca film |
-| Velg | tujuh model, ukuran sampai +3 inci, warna velg dan kaliper |
-| Kaki-kaki | tinggi, suspensi, ban, rem, jejak roda, camber |
-| Bodi | bumper, spoiler, rok samping, fender, difuser, kap, aksesori atap, knalpot, nomor plat |
-| Lampu | warna lampu depan dan neon kolong |
-| Interior | warna jok dan trim dasbor |
+| Cat | warna bebas, enam lapisan, 27 corak, kaca film, stiker kaca depan |
+| Wajah | generasi lama, facelift, atau sport untuk setiap mobil, bumper depan, kap mesin |
+| Velg dan ban | 16 model velg, ukuran, warna velg dan baut, lima jenis ban dengan alur sendiri, tulisan ban |
+| Kaki-kaki | cakram beralur atau berlubang, kaliper, pegas dan peredam, tinggi, jejak roda, camber |
+| Bodi | spoiler, samping, belakang, atap, bak, snorkel, talang air, kisi kaca, spion, ujung knalpot, nomor plat |
+| Lampu | lampu depan, lampu siang hari, lampu kabut, mika belakang, lampu garis, neon dan polanya |
+| Interior | dasbor, panel instrumen, setir, jok, trim, lampu suasana, tuas, pedal, karpet, plafon, rangka pelindung |
 | Mesin | tiga tahap mesin, knalpot, rasio gigi, perpindahan gigi, bobot, klakson termasuk telolet |
 
+Pilihan yang tampil mengikuti tipe mobil. Winch, snorkel, dan pijakan kaki hanya untuk SUV dan pikap, bak hanya untuk pikap, pengarah angin hanya untuk truk, dan sayap leher angsa hanya untuk sedan dan mobil sport. Bentuk tiap bagian dicari dari permukaan mobilnya sendiri, jadi pas di tiap mobil.
+
 Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil berjalan. Angka 0–100 dan kecepatan puncak dihitung dari fisika game.
+
+- `js/modif.js`: daftar pilihan `MODIF`. Syarat tipe mobil ditulis di unsur keempat tiap pilihan.
+- `js/kitbodi.js`: bagian bodi. `js/rodakit.js`: velg, ban, rem. `js/mesin.js`: ruang mesin dan kaki-kaki. `js/sorot.js`: sorotan.
+- `js/kabin.js`: gaya ruang kemudi tiap mobil di daftar `RK`.
+- `mobil/m_<mobil>.bin`: tiga wajah tambahan, baru diunduh saat dipilih.
 
 ## Corak, klakson, spion, dan wiper
 

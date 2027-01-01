@@ -15,7 +15,8 @@ const UKUR={
 // buang wiper bawaan yang diam dari model penuh, karena wiper di sini bergerak
 // model juga membawa spion tengah sendiri (.24 x .06 m) yang menutupi spion yang memantul
 const TANPA={}; export const tanpaSpion=(c,g)=>{ const S=UKUR[c.id]; return S?buangKotak(c.id+'s',g,[-.125,c.H*.70,-3.3],[.125,c.H*.995,.1]):g; };
-export function tanpaWiper(id,g){ const u=UKUR[id]; return u?buangKotak(id,g,u.slice(5,8).map(v=>v-.006),u.slice(8).map(v=>v+.006)):g; }
+export const ukurSpion=id=>UKUR[id];
+export function tanpaWiper(id,g,kn=''){ const u=UKUR[id]; return u?buangKotak(id+kn,g,u.slice(5,8).map(v=>v-.006),u.slice(8).map(v=>v+.006)):g; }
 function buangKotak(id,g,a,b){ if(TANPA[id]?.asal===g) return TANPA[id].g; const P=g.attributes.position,I=g.index.array,O=new I.constructor(I.length); let n=0; const dlm=i=>P.getX(i)>a[0]&&P.getX(i)<b[0]&&P.getY(i)>a[1]&&P.getY(i)<b[1]&&P.getZ(i)>a[2]&&P.getZ(i)<b[2];
   for(let i=0;i<I.length;i+=3) if(!(dlm(I[i])&&dlm(I[i+1])&&dlm(I[i+2]))){ O[n++]=I[i]; O[n++]=I[i+1]; O[n++]=I[i+2]; } const h=new THREE.BufferGeometry(); for(const k in g.attributes) h.setAttribute(k,g.attributes[k]); h.setIndex(new THREE.BufferAttribute(O.slice(0,n),1)); TANPA[id]={asal:g,g:h}; return h; }
 
