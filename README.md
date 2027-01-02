@@ -184,3 +184,5 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 
 ## Kamera udara
 Tekan tombol kamera (atau tombol C) sampai muncul **Kamera udara**. Seret untuk memutar, gulir roda tetikus atau cubit dengan dua jari untuk mengatur tinggi.
+
+Sudut awalnya dipilih sendiri dari belakang mobil, di sisi yang cahayanya menyamping, dan kamera bergeser atau naik bila gedung menutupi pandangan. Di mutu Sedang dan Tinggi, tepi gambar tetap dihaluskan pada resolusi layar penuh walau perangkat sedang berat.
