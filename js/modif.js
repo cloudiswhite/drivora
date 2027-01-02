@@ -1,4 +1,5 @@
 // Bengkel: pilihan modifikasi, pengaruhnya ke data teknis, dan bagian 3D yang dipasang ke mobil.
+import { sinar } from './sinar.js';
 import { CORAK, berwarna, pasangCorak } from './corak.js';
 import * as THREE from 'three';
 import { merge, at, cyl, box } from './carmesh.js';
@@ -99,16 +100,26 @@ export function hasil(c,m){ const o=teknis(c,m),kosong=!Object.values(m).some(Bo
 // ---- bagian 3D
 const std=o=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
 // permukaan bodi dicari dengan sinar, supaya bagian tambahan menempel pas di semua mobil
-const PK={}; function permukaan(c){ if(PK[c.id]) return PK[c.id]; const D=lalu(c.id); if(!D) return null; const mt=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),M=['paint','glass','vc','gloss','matte'].filter(k=>D.b[k]).map(k=>{ const m=new THREE.Mesh(D.b[k],mt); m.updateMatrixWorld(); return m; }),r=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3(); const B=new THREE.Box3(); for(const m of M) B.expandByObject(m); const s=(x,y,z,a,b,e,ms=M)=>{ r.set(o.set(x,y,z),d.set(a,b,e)); return r.intersectObjects(ms,false)[0]?.point; };
-  const KC=D.b.glass&&M.filter(m=>m.geometry===D.b.glass),kc=(...a)=>KC?s(...a,KC):null; return PK[c.id]={B,kacaSisi:(y,z)=>kc(9,y,z,-1,0,0)?.x??null,kacaAtas:(x,z)=>kc(x,9,z,0,-1,0)?.y??null,kacaDepan:(x,y)=>kc(x,y,-9,0,0,1)?.z??null,atas:(x,z)=>s(x,9,z,0,-1,0)?.y??null,depan:(x,y)=>s(x,y,-9,0,0,1)?.z??null,belakang:(x,y)=>s(x,y,9,0,0,-1)?.z??null,sisi:(y,z)=>s(9,y,z,-1,0,0)?.x??null,zf:D.zf,zr:D.zr}; }
+const PK={}; function permukaan(c){ if(PK[c.id]) return PK[c.id]; const D=lalu(c.id); if(!D) return null; const M=['paint','glass','vc','gloss','matte'].filter(k=>D.b[k]).map(k=>D.b[k]),B=new THREE.Box3(); for(const g of M){ g.computeBoundingBox(); B.union(g.boundingBox); } const s=sinar(M),kc=D.b.glass?sinar([D.b.glass]):()=>null;
+  return PK[c.id]={B,kacaSisi:(y,z)=>kc(9,y,z,-1,0,0),kacaAtas:(x,z)=>kc(x,9,z,0,-1,0),kacaDepan:(x,y)=>kc(x,y,-9,0,0,1),atas:(x,z)=>s(x,9,z,0,-1,0),depan:(x,y)=>s(x,y,-9,0,0,1),belakang:(x,y)=>s(x,y,9,0,0,-1),sisi:(y,z)=>s(9,y,z,-1,0,0),zf:D.zf,zr:D.zr}; }
 // bumper depan mengikuti wajah yang dipilih
-const PM={}; function depanMuka(c,k,S){ const D=k&&muka(c.id,k)||hero(c.id)?.m; if(!D||!S) return S; const id=c.id+k; if(!PM[id]){ const mt=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),M=['paint','gloss','matte'].filter(q=>D[q]).map(q=>{ const m=new THREE.Mesh(D[q],mt); m.updateMatrixWorld(); return m; }),r=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3(0,0,1),T=new Map(); PM[id]=(x,y)=>{ const q=x.toFixed(3)+','+y.toFixed(3); if(!T.has(q)){ r.set(o.set(x,y,-9),d); T.set(q,r.intersectObjects(M,false)[0]?.point.z??S.depan(x,y)); } return T.get(q); }; } return {...S,depan:PM[id]}; }
+const PM={}; function depanMuka(c,k,S){ const D=k&&muka(c.id,k)||hero(c.id)?.m; if(!D||!S) return S; const id=c.id+k; if(!PM[id]){ const r=sinar(['paint','gloss','matte'].filter(q=>D[q]).map(q=>D[q])); PM[id]=(x,y)=>r(x,y,-9,0,0,1)??S.depan(x,y); } return {...S,depan:PM[id]}; }
 const KRB='#1b1d20', HTM='#111315';
+// cat: lapisan dan corak dipasang dari keadaan pabrik, jadi bisa diganti berulang tanpa membangun ulang mobil
+const LAPIS={metalik:{metalness:.75,roughness:.30},mutiara:{metalness:.45,roughness:.28,iridescence:1,iridescenceIOR:1.75,iridescenceThicknessRange:[260,520]},satin:{metalness:.35,roughness:.48,clearcoat:.35,clearcoatRoughness:.42},
+  doff:{metalness:.1,roughness:.82,clearcoat:.0001}, // bukan nol: kalau nol, kartu grafis harus menyusun program baru padahal hasilnya sama
+  krom:{metalness:1,roughness:.05,clearcoat:1}}; const PABRIK=new WeakMap(),SIFAT=['metalness','roughness','clearcoat','clearcoatRoughness','iridescence','iridescenceIOR','iridescenceThicknessRange'];
+function terapCat(P,c,m,S){ let a=PABRIK.get(P); if(!a){ a={obc:P.onBeforeCompile,ck:P.customProgramCacheKey}; for(const k of SIFAT) a[k]=P[k]; PABRIK.set(P,a); } for(const k of SIFAT) P[k]=a[k]; P.onBeforeCompile=a.obc; P.customProgramCacheKey=a.ck; Object.assign(P,LAPIS[m.lapisan]); if(m.corak) pasangCorak(P,c,m,S); P.needsUpdate=true; }
+const CAT=new Set(['warna','warna2','lapisan','corak']);
+// apakah dua pilihan hanya berbeda catnya?
+export const hanyaCat=(car,a,b)=>!!car.baru&&!!a&&[...new Set([...Object.keys(a),...Object.keys(b)])].every(k=>(a[k]||'')===(b[k]||'')||CAT.has(k)&&!(k==='warna'&&b.banner));
+// bahan cat sementara untuk menyiapkan program kartu grafis lebih dulu; null bila program yang sekarang sudah cocok
+export function calonCat(car,c,a,b){ if((a.corak||'')===(b.corak||'')&&(a.lapisan==='mutiara')===(b.lapisan==='mutiara')) return null; const P=car.M.paint,p=PABRIK.get(P),q=P.clone(); for(const k of SIFAT) q[k]=p[k]; q.onBeforeCompile=p.obc; q.customProgramCacheKey=p.ck; q.side=THREE.FrontSide; terapCat(q,c,b,depanMuka(c,b.wajah||'',permukaan(c))); let g=null; car.group.traverse(o=>{ if(!g&&o.isMesh&&o.material===P) g=o.geometry; }); return g?new THREE.Mesh(g,q):null; }
+export function gantiCat(car,c,m){ const P=car.M.paint; car.M.tint(m.warna||c.color); terapCat(P,c,m,depanMuka(c,m.wajah||'',permukaan(c))); car.group.traverse(o=>{ const q=o.material; if(q?.userData?.bodi){ q.color.copy(P.color); for(const k of SIFAT.slice(0,4)) q[k]=P[k]; } }); }
 export function pasang(car,c,m,tajam=1){ const G=car.group,pem=!!car.cabin,d=(+(m.tinggi||0))/1000,S=depanMuka(c,m.wajah||'',permukaan(c)),hw=c.W/2,M=car.M; let tg=''; const tanda=k=>{ tg=k; },tambah=(l,mt,ayah=G,bay=true)=>{ const x=new THREE.Mesh(Array.isArray(l)?merge(l):l,mt); x.castShadow=bay; x.receiveShadow=true; x.userData.modif=1; if(tg) x.userData.q=tg; ayah.add(x); if(ayah===G) x.position.y=0; return x; }; const roda4=new Set(car.wheels.map(w=>w.steer)); car.tempel=[];
   const krb=std({roughness:.32,metalness:.35}),htm=std({roughness:.6}),krm=std({roughness:.16,metalness:.95});
   // cat
-  const P=M.paint; if(m.warna) M.tint(m.warna); { const l=m.lapisan,s=(a)=>Object.assign(P,a); if(l==='metalik') s({metalness:.75,roughness:.30}); if(l==='mutiara') s({metalness:.45,roughness:.28,iridescence:1,iridescenceIOR:1.75,iridescenceThicknessRange:[260,520]}); if(l==='satin') s({metalness:.35,roughness:.48,clearcoat:.35,clearcoatRoughness:.42}); if(l==='doff') s({metalness:.1,roughness:.82,clearcoat:0}); if(l==='krom') s({metalness:1,roughness:.05,clearcoat:1}); if(l) P.needsUpdate=true; }
-  if(m.corak) pasangCorak(P,c,m,S);
+  const P=M.paint; if(m.warna) M.tint(m.warna); terapCat(P,c,m,S);
   car.film={'20':.42,'60':.90,'80':.975,cermin:.93}[m.film]; if(m.film==='cermin'&&M.glass){ M.glass.color.set('#8fa2ad'); M.glass.metalness=1; M.glass.roughness=.04; }
   // velg, ban, kaliper
   const hemat=matchMedia?.('(pointer:coarse)').matches,ganti=m.velg||m.inci,bdy=c.shape==='truck'; if(m.kaliper&&M.cal){ M.cal.color.set(m.kaliper); M.cal.vertexColors=false; M.cal.needsUpdate=true; }
@@ -168,7 +179,7 @@ export function pasang(car,c,m,tajam=1){ const G=car.group,pem=!!car.cabin,d=(+(
 // anyaman serat karbon untuk kap
 function serat(q){ q.onBeforeCompile=s=>{ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;'); s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <color_fragment>','#include <color_fragment>\n{ vec2 q=vK.xz*130.; vec2 f=fract(q),i=floor(q); float a=mod(i.x+floor(i.y*.5)*0.+i.y,4.)<2.?f.x:f.y; float j=clamp(1.-length(fwidth(q))*.8,0.,1.); diffuseColor.rgb*=mix(1.1,.55+1.3*sin(a*3.1416),j); }'); }; q.customProgramCacheKey=()=>'serat'; return q; }
 // bahan tambahan sewarna bodi tanpa corak
-function bodi(P){ const q=new THREE.MeshPhysicalMaterial({color:P.color,metalness:P.metalness,roughness:P.roughness,clearcoat:P.clearcoat,clearcoatRoughness:P.clearcoatRoughness,vertexColors:true}); return q; }
+function bodi(P){ const q=new THREE.MeshPhysicalMaterial({color:P.color,metalness:P.metalness,roughness:P.roughness,clearcoat:P.clearcoat,clearcoatRoughness:P.clearcoatRoughness,vertexColors:true}); q.userData.bodi=1; return q; }
 export function buang(car){ car.group.traverse(x=>{ if(x.userData.modif&&x.geometry){ x.geometry.dispose(); x.material.dispose(); } }); }
 export function acak(c){ const m={},r=a=>a[Math.random()*a.length|0]; for(const q of MODIF){ if(q[3]==='teks'||/^(mesin|knalpot|header|letup|bov|suara|gigi|pindah|bobot)$/.test(q[0])||!boleh(q,c,m)) continue; if(Math.random()<(q[1]==='bodi'?.55:.7)){ const v=r(daftar(q,c))[0]; if(v) m[q[0]]=v; } } return m; }
 export function bersih(c,m){ const o={}; if(!m||typeof m!=='object') return o; for(const q of MODIF){ const v=m[q[0]]; if(v===undefined||v==='') continue; if(q[3]==='teks'){ const t=String(v).toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,11); if(t.trim()) o[q[0]]=t; } else if(daftar(q,c).some(p=>p[0]===v)||q[0]==='warna'&&/^#[0-9a-f]{6}$/i.test(v)) o[q[0]]=v; } return o; }

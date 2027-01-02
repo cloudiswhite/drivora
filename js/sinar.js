@@ -1,0 +1,11 @@
+// Mencari permukaan mobil dengan sinar yang sejajar sumbu. Segitiga dikelompokkan dalam petak 2 dimensi, jadi tiap sinar hanya memeriksa beberapa segitiga, bukan semuanya.
+const KISI=72;
+function petak(G,s){ const u=(s+1)%3,v=(s+2)%3,T=[]; let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,n=0; for(const g of G){ const p=g.attributes.position,I=g.index?.array,N=I?I.length:p.count,X=[p.getX,p.getY,p.getZ].map(f=>{ const o=new Float32Array(p.count); for(let i=0;i<p.count;i++) o[i]=f.call(p,i); return o; }); T.push([X[u],X[v],X[s],I,N]); n+=N/3; }
+  const A=new Float32Array(n*9); let k=0; for(const [U,V,W,I,N] of T) for(let i=0;i<N;i+=3){ for(let j=0;j<3;j++){ const q=I?I[i+j]:i+j; const a=A[k]=U[q],b=A[k+1]=V[q]; A[k+2]=W[q]; k+=3; if(a<a0) a0=a; if(a>a1) a1=a; if(b<b0) b0=b; if(b>b1) b1=b; } }
+  const fu=KISI/(a1-a0+1e-6),fv=KISI/(b1-b0+1e-6),C=new Uint32Array(KISI*KISI+1),R=f=>{ for(let i=0;i<n;i++){ const o=i*9,ua=Math.min(A[o],A[o+3],A[o+6]),ub=Math.max(A[o],A[o+3],A[o+6]),va=Math.min(A[o+1],A[o+4],A[o+7]),vb=Math.max(A[o+1],A[o+4],A[o+7]); const i0=Math.max(0,(ua-a0)*fu-1e-3|0),i1=Math.min(KISI-1,(ub-a0)*fu+1e-3|0),j0=Math.max(0,(va-b0)*fv-1e-3|0),j1=Math.min(KISI-1,(vb-b0)*fv+1e-3|0); for(let x=i0;x<=i1;x++) for(let y=j0;y<=j1;y++) f(x*KISI+y,i); } };
+  R(c=>{ C[c+1]++; }); for(let i=0;i<KISI*KISI;i++) C[i+1]+=C[i]; const L=new Uint32Array(C[KISI*KISI]),P=C.slice(); R((c,i)=>{ L[P[c]++]=i; });
+  return {a0,b0,fu,fv,A,C,L}; }
+// geometri → (asal, arah) → letak permukaan pertama pada sumbu arah, atau null. Arah harus sejajar sumbu.
+export function sinar(G){ const K=[]; return (x,y,z,a,b,c)=>{ const s=a?0:b?1:2,d=a+b+c,O=[x,y,z],q=K[s]||(K[s]=petak(G,s)),pu=O[(s+1)%3],pv=O[(s+2)%3],w0=O[s],i=Math.floor((pu-q.a0)*q.fu),j=Math.floor((pv-q.b0)*q.fv); if(!(i>=0&&i<KISI&&j>=0&&j<KISI)) return null; const A=q.A,c0=i*KISI+j; let h=Infinity;
+  for(let t=q.C[c0],e=q.C[c0+1];t<e;t++){ const o=q.L[t]*9,x0=A[o]-pu,y0=A[o+1]-pv,x1=A[o+3]-pu,y1=A[o+4]-pv,x2=A[o+6]-pu,y2=A[o+7]-pv,e0=x1*y2-x2*y1,e1=x2*y0-x0*y2,e2=x0*y1-x1*y0; if(!(e0>=0&&e1>=0&&e2>=0||e0<=0&&e1<=0&&e2<=0)) continue; const r=e0+e1+e2; if(r===0) continue; const l=((e0*A[o+2]+e1*A[o+5]+e2*A[o+8])/r-w0)*d; if(l>=0&&l<h) h=l; }
+  return h===Infinity?null:w0+h*d; }; }
