@@ -181,3 +181,6 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - three.js, PeerJS, dan qrcode-generator berlisensi MIT. Huruf Overpass berlisensi SIL OFL. Teks lisensinya ada di `pustaka/`.
 - Rekaman suasana di `suara/` dipotong dan diolah ulang dari kumpulan [Blanket](https://github.com/rafaelmardojai/blanket): kota oleh [gezortenplotz](https://freesound.org/people/gezortenplotz/sounds/44796/), hujan oleh [alex36917](https://freesound.org/people/alex36917/sounds/524605/), guruh oleh [Digifish music](https://freesound.org/people/digifishmusic/sounds/41739/) (CC BY); burung oleh kvgarlic, air oleh gluckose, angin oleh felix.blume (CC0); jangkrik oleh Lisa Redfern dan keramaian oleh stephan (domain publik).
 - Sebagian besar fasad bangunan dan petak parkir adalah perkiraan.
+
+## Kamera udara
+Tekan tombol kamera (atau tombol C) sampai muncul **Kamera udara**. Seret untuk memutar, gulir roda tetikus atau cubit dengan dua jari untuk mengatur tinggi.
