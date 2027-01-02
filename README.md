@@ -165,6 +165,7 @@ Mesin, ban, rem, suspensi, bobot, dan bagian aerodinamika mengubah cara mobil be
 - Gambar baru: `fasad/dinding*.webp` dan `pbr/semen*.jpg`, dibuat dengan `flora-skrip/dinding.py` dari Poly Haven (CC0).
 
 - Warna akhir (`js/sinema.js`) mengikuti tinggi matahari: siang biru, hijau, dan cokelat; matahari rendah kuning dan oranye dengan berkas cahaya; malam hitam dengan lampu hangat dan dingin. Kualitas ringan memakai hitungan yang lebih sederhana.
+- Cat mobil (`js/mobil3d.js`): lapisan bening di atas serpih metalik, debu tipis di bagian bawah bodi, dan butir air saat hujan. Terang warna dasar cat dititipkan di kanal alfa supaya lampu kota di `js/sinema.js` tidak memutihkan pantulan.
 - Rincian jalan (`pbr/rinci.webp`): butir batu, retak, dan noda yang dihitung dari nol (`flora-skrip/rinci.py`), dipasang menurut letak di dunia.
 
 ## Sumber dan lisensi

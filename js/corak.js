@@ -8,7 +8,7 @@ float fb_(vec3 p){ return ns_(p)*.55+ns_(p*2.1+3.1)*.28+ns_(p*4.3+7.7)*.17; }
 float tp_(float d){ float f=fwidth(d)*.75+1e-5; return smoothstep(-f,f,d); } // tepi halus: 1 bila d > 0
 float pita_(float d,float l){ return tp_(l-abs(d)); } vec3 tua_(vec3 c,float t){ return c*t; } vec3 muda_(vec3 c,float t){ return mix(c,vec3(.86,.84,.78),t); }
 float kawung(vec2 p){ vec2 f=abs(fract(p)-.5); f=vec2(f.x+f.y,abs(f.x-f.y)); float a=length((f-vec2(.5,0.))*vec2(1.,2.1)); return smoothstep(.40,.36,a)*smoothstep(.10,.15,a); }
-vec3 karbon(vec3 p){ vec2 q=(p.xz+vec2(0.,p.y))*62.; vec2 i=floor(q); float a=mod(i.x+i.y,2.); vec2 g=fract(q); float t=a>.5?g.x:g.y; return mix(vec3(.012),vec3(.050),smoothstep(0.,.5,t)*smoothstep(1.,.5,t)); }
+vec3 karbon(vec3 p){ vec2 q=(p.xz+vec2(0.,p.y))*105.; /* anyaman kepar 2x2 */ vec2 i=floor(q); float a=mod(i.x+i.y,4.); vec2 g=fract(q); float t=a<2.?g.x:g.y,k=clamp(1.6-fwidth(q.x)*2.2-fwidth(q.y)*1.1,0.,1.); float b=(a<2.?.030:.105)*(.55+.45*smoothstep(0.,.35,t)*smoothstep(1.,.65,t)); return vec3(mix(.040,b*.72,k))*vec3(.96,1.,1.05); }
 `;
 // warna bawaan saat pemain belum memilih warna corak
 const BAWAAN={api:'#e2410d',mega:'#1c4fa0',parang:'#6d3f1d',batik:'#6d3f1d',camo:'#55603a',digital:'#5b6552',zebra:'#0e0f11',macan:'#16110c',retro:'#d9641a',kilat:'#f0c419',gunung:'#25506e',segi:'#1f6fd0',kristal:'#1f6fd0',galaksi:'#7b3fd0',leleh:'#d3266b',karat:'#7a3b18',bendera:'#c8102e',catur:'#101113',miring:'#c21f1a',tribal:'#0f1012',ombak:'#1795b8'};
